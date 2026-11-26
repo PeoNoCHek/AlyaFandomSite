@@ -1,0 +1,105 @@
+<!-- Создать форму регистрации со следующими полями (возможны изменения согласно тематики индивидуального проекта, требуется согласование с преподавателем):
+Логин
+Пароль
+Подтверждение пароля
+ФИО
+пол (выбор)
+дата рождения (календарь)
+страна (список)
+интересы (множественный выбор)
+о себе (текст)
+
++ кнопка сброса и отправки -->
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href = "style.css">
+    <title>Регистрация</title>
+    <script src="code.js"></script>
+    <script src="water.js" defer></script>
+</head>
+<body class = "center-div">
+    <form class = "form-card" name = "registration" action = "сongratulation.html" method = "get">
+        <h1 class = "form-title" style="color: white;">Регистрация</h1>
+        <p class = "form-subtitle0" style="color: white;">Заполните поля, чтобы создать аккаунт</p>
+
+        <div class = "form-grid">
+            <div class = "field field-full">
+                <label class = "field-label" for = "login">Логин</label>
+                <input required id = "login" type = "text" name = "login" placeholder = "Ваш логин">
+            </div>
+
+            <div class = "field" id = "password0">
+                <label class = "field-label" for = "pwd0">Пароль</label>
+                <input required id = "pwd0" type = "password" name = "password0" placeholder = "••••••••">
+            </div>
+
+            <div class = "field" id = "password1">
+                <label class = "field-label" for = "pwd1">Повторение пароля</label>
+                <input required id = "pwd1" type = "password" name = "password1" placeholder = "••••••••">
+            </div>
+
+            <div class = "field">
+                <label class = "field-label" for = "email">Email</label>
+                <input required id = "email" type = "email" name = "email" placeholder = "name@example.com">
+            </div>
+
+            <div class = "field">
+                <label class = "field-label" for = "birthdate">Дата рождения</label>
+                <input required id = "birthdate" type = "date" name = "birthdate">
+            </div>
+
+            <div class = "field field-full">
+                <label class = "field-label" for = "fullname">ФИО</label>
+                <input id = "fullname" type = "text" name = "ФИО" placeholder = "Иванов Иван Иванович">
+            </div>
+
+            <div class = "field">
+                <label class = "field-label" for = "gender">Пол</label>
+                <select required id = "gender" name = "gender">
+                    <option value = "male">Male</option>
+                    <option value = "female">Female</option>
+                    <option value = "other">Other</option>
+                </select>
+            </div>
+
+            <div class = "field">
+                <label class = "field-label" for = "country">Страна</label>
+                <select id = "country" name = "country">
+                    <option>Беларусь</option>
+                    <option>Россия</option>
+                    <option>Казахстан</option>
+                    <option>Украина</option>
+                    <option value = "other">Другая</option>
+                </select>
+                <input class = "field-extra" id = "countryCustom" type = "text" placeholder = "Своя страна" disabled hidden>
+            </div>
+
+            <div class = "field field-full" role = "group" aria-labelledby = "interests-label">
+                <span class = "field-label" id = "interests-label">Интересы</span>
+                <div class = "chips">
+                    <label class = "chip"><input type = "checkbox" name = "interests" value = "reading">Чтение книг</label>
+                    <label class = "chip"><input type = "checkbox" name = "interests" value = "drawing">Рисование</label>
+                    <label class = "chip"><input type = "checkbox" name = "interests" value = "coding">Программирование</label>
+                    <label class = "chip"><input type = "checkbox" name = "interests" value = "other" id = "interestOther">Своё</label>
+                    <input class = "chip-input" id = "interestCustom" type = "text" placeholder = "Свой вариант" disabled hidden>
+                </div>
+            </div>
+
+            <div class = "field field-full">
+                <label class = "field-label" for = "about">О себе</label>
+                <textarea id = "about" name = "about" rows = "3" placeholder = "Пара слов о себе"></textarea>
+            </div>
+
+            <div class = "actions">
+                <button class = "btn btn-primary" type = "submit"
+                        onclick = "return passwordChecker(document.getElementsByName('password0')[0].value, document.getElementsByName('password1')[0].value);">Отправить</button>
+                <button class = "btn btn-secondary" type = "reset">Сбросить</button>
+            </div>
+        </div>
+    </form>
+</body>
+</html>
