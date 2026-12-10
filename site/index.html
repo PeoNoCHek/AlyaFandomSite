@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Толк — форумы и сообщества: игры, программы, железо</title>
+  <meta name="description" content="Толк — форумы и сообщества для живых обсуждений: игры, программы, железо, мобильные, технологии, кино и всё остальное. Один аккаунт — все сообщества.">
+  <meta name="theme-color" id="themeColor" content="#0b0d12">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var t = localStorage.getItem('tolk:theme');
+        if (t === 'light' || t === 'dark') d.dataset.theme = t;
+      } catch (e) { /* хранилище недоступно */ }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="topbar">
+      <div class="container topbar__inner">
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Открыть меню">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+
+        <a class="brand" href="index.html" aria-label="Толк — на главную">
+          <span class="brand__mark" aria-hidden="true">Т</span>
+          <span class="brand__word">толк<span>.</span></span>
+        </a>
+
+        <form class="search search--header" role="search" data-search-form>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <label class="visually-hidden" for="headerSearch">Поиск по темам и сообществам</label>
+          <input type="search" id="headerSearch" placeholder="Найти тему, сообщество или тег" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+
+        <div class="topbar__actions">
+          <a class="btn btn--ghost topbar__login" href="#join">Войти</a>
+          <a class="btn btn--primary" href="#join">Создать аккаунт</a>
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Включить светлую тему" aria-pressed="false">
+            <svg class="i icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+            <svg class="i icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="subnav" id="primaryNav" aria-label="Основная навигация">
+      <div class="container subnav__inner">
+        <ul class="subnav__list">
+          <li><a class="is-active" href="index.html" aria-current="page">Главная</a></li>
+          <li><a href="#discussions">Форумы</a></li>
+          <li><a href="#communities">Сообщества</a></li>
+          <li><a href="#discussions">Что нового</a></li>
+          <li><a href="#discussions">Статьи</a></li>
+          <li><a href="#footer">Правила</a></li>
+        </ul>
+        <div class="subnav__auth">
+          <a class="btn btn--ghost btn--small" href="#join">Войти</a>
+          <a class="btn btn--primary btn--small" href="#join">Создать аккаунт</a>
+        </div>
+        <p class="subnav__meta"><span class="pulse-dot" aria-hidden="true"></span>1 248 онлайн</p>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <div class="hero__panel">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Сообщество · 128 400 участников</p>
+          <h1 class="hero__title">Место, где живут <em>обсуждения</em></h1>
+          <p class="hero__lead">Игры, программы, железо и всё, о чём хочется поговорить. Заходите в сообщества, задавайте вопросы и делитесь опытом — без лишней воды и токсичности.</p>
+
+          <form class="hero__search" role="search" data-search-form>
+            <div class="search search--hero">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+              <label class="visually-hidden" for="heroSearch">Найти тему или сообщество</label>
+              <input type="search" id="heroSearch" placeholder="С чего начнём? Например, «сборка ПК»" autocomplete="off">
+            </div>
+            <button class="btn btn--primary" type="submit">Искать</button>
+          </form>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#discussions">Создать тему</a>
+            <a class="btn btn--ghost" href="#communities">Изучить сообщества</a>
+          </div>
+
+          <div class="hero__tags">
+            <span class="hero__tags-label">Популярное:</span>
+            <a class="chip" href="#discussions" data-tag="EldenRing">#EldenRing</a>
+            <a class="chip" href="#discussions" data-tag="ArchLinux">#ArchLinux</a>
+            <a class="chip" href="#discussions" data-tag="сборкаПК">#сборкаПК</a>
+            <a class="chip" href="#discussions" data-tag="Android16">#Android16</a>
+            <a class="chip" href="#discussions" data-tag="homelab">#homelab</a>
+          </div>
+
+          <dl class="hero__stats">
+            <div class="hero__stat"><dt>Тем на форуме</dt><dd><strong>46 200</strong></dd></div>
+            <div class="hero__stat"><dt>Сообщений</dt><dd><strong>1,8 млн</strong></dd></div>
+            <div class="hero__stat"><dt>Сообществ</dt><dd><strong>24</strong></dd></div>
+            <div class="hero__stat"><dt>Онлайн сейчас</dt><dd><strong>1 248</strong></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories reveal" aria-labelledby="categoriesTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="categoriesTitle">Разделы форума</h2>
+          <a class="section-head__link" href="#discussions">Все разделы
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <div class="categories__grid">
+          <a class="category" href="#discussions" data-filter="games">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="16.5" cy="10.7" r=".9"/><circle cx="18.4" cy="13" r=".9"/></svg></span>
+            <span><span class="category__name">Игры</span><span class="category__count">12 480 тем</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="software">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span>
+            <span><span class="category__name">Программы</span><span class="category__count">8 214 тем</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="hardware">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>
+            <span><span class="category__name">Железо</span><span class="category__count">6 903 темы</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="mobile">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+            <span><span class="category__name">Мобильные</span><span class="category__count">5 187 тем</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="tech">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span>
+            <span><span class="category__name">Технологии</span><span class="category__count">4 612 тем</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="cinema">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/></svg></span>
+            <span><span class="category__name">Кино и ТВ</span><span class="category__count">3 940 тем</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="science">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>
+            <span><span class="category__name">Наука</span><span class="category__count">2 105 тем</span></span>
+          </a>
+          <a class="category" href="#discussions" data-filter="offtop">
+            <span class="category__icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg></span>
+            <span><span class="category__name">Оффтоп</span><span class="category__count">4 758 тем</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container main-layout">
+      <div class="main-layout__main">
+        <section class="panel discussions reveal" id="discussions" aria-labelledby="discussionsTitle">
+          <div class="panel__head">
+            <h2 class="panel__title" id="discussionsTitle">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 3.5 3 6.6 3 9a3 3 0 0 1-6 0c0-2.4 1-5.5 3-9Z"/><path d="M5 13c0 4 3 7 7 7s7-3 7-7"/></svg>
+              Популярные обсуждения
+            </h2>
+            <div class="tabs" role="group" aria-label="Фильтр по разделу">
+              <button class="tab is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+              <button class="tab" type="button" data-filter="games" aria-pressed="false">Игры</button>
+              <button class="tab" type="button" data-filter="software" aria-pressed="false">Программы</button>
+              <button class="tab" type="button" data-filter="hardware" aria-pressed="false">Железо</button>
+              <button class="tab" type="button" data-filter="mobile" aria-pressed="false">Мобильные</button>
+              <button class="tab" type="button" data-filter="tech" aria-pressed="false">Технологии</button>
+              <button class="tab" type="button" data-filter="cinema" aria-pressed="false">Кино</button>
+              <button class="tab" type="button" data-filter="science" aria-pressed="false">Наука</button>
+              <button class="tab" type="button" data-filter="offtop" aria-pressed="false">Оффтоп</button>
+            </div>
+          </div>
+
+          <ul class="threads">
+            <li class="thread" data-category="games">
+              <span class="avatar avatar--v2" title="Игорь «Warden»" aria-hidden="true">И</span>
+              <div class="thread__body">
+                <div class="thread__top">
+                  <span class="thread__badge">Игры</span>
+                  <span class="thread__pin">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l4 4 3-3 6 6v3h3v-3a2 2 0 0 0-.6-1.4L13 8l3-3-4-4Z"/></svg>
+                    Закреплено
+                  </span>
+                </div>
+                <a class="thread__title" href="#discussions">Elden Ring: Nightreign — первые впечатления, билды и кооп</a>
+                <p class="thread__excerpt">Собрали в один тред всё, что известно после закрытых тестов: классы, мета-оружие и как играть втроём, чтобы не разбежаться через час.</p>
+                <ul class="thread__tags" aria-label="Теги темы">
+                  <li>#EldenRing</li>
+                  <li>#кооп</li>
+                </ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>342</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>12 480</span>
+                <time class="thread__time" datetime="2026-12-09T14:05">4 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="games">
+              <span class="avatar avatar--v5" title="Kira" aria-hidden="true">К</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Игры</span></div>
+                <a class="thread__title" href="#discussions">Во что играем на выходных? Тред на 300+ страниц</a>
+                <p class="thread__excerpt">Делимся тем, что запустили на этой неделе: от больших релизов до инди-поделок за пару вечеров. Скриншоты и впечатления приветствуются.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#обсуждение</li><li>#выходные</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>8 413</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>512 300</span>
+                <time class="thread__time" datetime="2026-12-09T14:08">1 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="software">
+              <span class="avatar avatar--v4" title="linuxoid" aria-hidden="true">Л</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Программы</span></div>
+                <a class="thread__title" href="#discussions">Лучший менеджер пакетов для Arch: pacman, paru или yay?</a>
+                <p class="thread__excerpt">Собрали плюсы и минусы каждого варианта: скорость сборки из AUR, работа с зависимостями и удобство ежедневных обновлений.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#ArchLinux</li><li>#pacman</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>96</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>5 120</span>
+                <time class="thread__time" datetime="2026-12-09T13:51">18 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="software">
+              <span class="avatar avatar--v3" title="devnull" aria-hidden="true">Д</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Программы</span></div>
+                <a class="thread__title" href="#discussions">Rust с нуля: собираем CLI-утилиту и разбираем ошибки</a>
+                <p class="thread__excerpt">Пошаговый разбор для тех, кто только переходит с Python или Go: владение, заимствование и почему компилятор иногда строже, чем кажется.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#Rust</li><li>#CLI</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>214</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>9 840</span>
+                <time class="thread__time" datetime="2026-12-09T13:37">32 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="hardware">
+              <span class="avatar avatar--v6" title="Sergey_Build" aria-hidden="true">С</span>
+              <div class="thread__body">
+                <div class="thread__top">
+                  <span class="thread__badge">Железо</span>
+                  <span class="thread__pin thread__pin--soft">Гайд</span>
+                </div>
+                <a class="thread__title" href="#discussions">Сборка ПК до 120 000 ₽: что брать в декабре</a>
+                <p class="thread__excerpt">Три конфигурации под 1080p, 1440p и работу с видео. С пояснениями, где можно сэкономить, а где лучше не жадничать.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#сборкаПК</li><li>#декабрь</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>512</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>28 740</span>
+                <time class="thread__time" datetime="2026-12-09T14:02">7 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="hardware">
+              <span class="avatar avatar--v1" title="quiet_fan" aria-hidden="true">К</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Железо</span></div>
+                <a class="thread__title" href="#discussions">Тихий корпус: делимся сборками без шума</a>
+                <p class="thread__excerpt">Какие вентиляторы реально тихие, как настроить кривые и почему «бесшумный» блок питания оказывается не таким уж бесшумным.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#тишина</li><li>#корпус</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>148</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>6 310</span>
+                <time class="thread__time" datetime="2026-12-09T13:12">1 ч назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="mobile">
+              <span class="avatar avatar--v4" title="PixelBoy" aria-hidden="true">П</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Мобильные</span></div>
+                <a class="thread__title" href="#discussions">Android 16: обновляться сейчас или ждать стабильную сборку?</a>
+                <p class="thread__excerpt">Разбираем изменения, проблемы ранних бета-версий и опыт тех, кто уже перешёл на стабильный канал с Pixel и Samsung.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#Android16</li><li>#обновления</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>274</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>15 900</span>
+                <time class="thread__time" datetime="2026-12-09T13:43">26 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="tech">
+              <span class="avatar avatar--v2" title="homelab_ru" aria-hidden="true">Х</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Технологии</span></div>
+                <a class="thread__title" href="#discussions">Домашний сервер на мини-ПК: Proxmox, Docker и бэкапы</a>
+                <p class="thread__excerpt">Как поднять homelab без выделенной комнаты: виртуализация, контейнеры, схемы резервного копирования и энергопотребление.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#homelab</li><li>#Proxmox</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>187</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>8 420</span>
+                <time class="thread__time" datetime="2026-12-09T13:28">41 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="tech">
+              <span class="avatar avatar--v3" title="netcat" aria-hidden="true">Н</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Технологии</span></div>
+                <a class="thread__title" href="#discussions">Pi-hole или AdGuard Home — что выбрали вы?</a>
+                <p class="thread__excerpt">Сравниваем фильтрацию DNS на уровне роутера: статистика, блок-листы и удобство интерфейса в реальной эксплуатации.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#DNS</li><li>#реклама</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>73</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>3 260</span>
+                <time class="thread__time" datetime="2026-12-09T12:09">2 ч назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="cinema">
+              <span class="avatar avatar--v5" title="FilmWatcher" aria-hidden="true">Ф</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Кино</span></div>
+                <a class="thread__title" href="#discussions">«Разделение», финал второго сезона: разбираем теории</a>
+                <p class="thread__excerpt">Спойлеры под катом. Что осталось за кадром, какие детали в кадре были не случайны и что нас ждёт в продолжении.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#Разделение</li><li>#теории</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>431</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>21 500</span>
+                <time class="thread__time" datetime="2026-12-09T13:57">12 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="science">
+              <span class="avatar avatar--v1" title="quantum_tea" aria-hidden="true">К</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Наука</span></div>
+                <a class="thread__title" href="#discussions">Квантовые вычисления простыми словами: с чего начать?</a>
+                <p class="thread__excerpt">Кубиты, суперпозиция и запутанность без формул на пол-экрана. Плюс подборка курсов и симуляторов для первых экспериментов.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#кванты</li><li>#наука</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>58</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>2 740</span>
+                <time class="thread__time" datetime="2026-12-09T11:09">3 ч назад</time>
+              </div>
+            </li>
+
+            <li class="thread" data-category="offtop">
+              <span class="avatar avatar--v6" title="Melody" aria-hidden="true">М</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Оффтоп</span></div>
+                <a class="thread__title" href="#discussions">Что слушаете, пока работаете? Плейлисты декабря</a>
+                <p class="thread__excerpt">Собрали подборку фоновой музыки: от эмбиента и лоу-фая до саундтреков, под которые код пишется заметно быстрее.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#музыка</li><li>#плейлист</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>395</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>17 100</span>
+                <time class="thread__time" datetime="2026-12-09T14:00">9 мин назад</time>
+              </div>
+            </li>
+
+            <li class="thread thread--extra" data-category="games">
+              <span class="avatar avatar--v3" title="IndieHunt" aria-hidden="true">И</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Игры</span></div>
+                <a class="thread__title" href="#discussions">Инди-игры 2025: скрытые жемчужины, которые вы могли пропустить</a>
+                <p class="thread__excerpt">Двенадцать проектов от небольших студий: головоломки, рогалики и нарративные истории, о которых почти никто не говорил.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#инди</li><li>#2025</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>162</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>7 890</span>
+                <time class="thread__time" datetime="2026-12-09T12:05">2 ч назад</time>
+              </div>
+            </li>
+
+            <li class="thread thread--extra" data-category="software">
+              <span class="avatar avatar--v4" title="notes_ninja" aria-hidden="true">О</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Программы</span></div>
+                <a class="thread__title" href="#discussions">Obsidian, Notion или AnyType: где вы ведёте заметки?</a>
+                <p class="thread__excerpt">Плюсы и минусы трёх подходов: локальные файлы против облака, плагины и синхронизация между устройствами.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#заметки</li><li>#продуктивность</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>288</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>13 400</span>
+                <time class="thread__time" datetime="2026-12-09T09:10">5 ч назад</time>
+              </div>
+            </li>
+
+            <li class="thread thread--extra" data-category="hardware">
+              <span class="avatar avatar--v2" title="keycap" aria-hidden="true">М</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Железо</span></div>
+                <a class="thread__title" href="#discussions">Механические клавиатуры: свитчи, смазка и звук</a>
+                <p class="thread__excerpt">Как выбрать переключатели под себя, чем отличаются линейные и тактильные и стоит ли смазывать заводскую смазку.</p>
+                <ul class="thread__tags" aria-label="Теги темы"><li>#клавиатуры</li><li>#свитчи</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2 .8-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>104</span>
+                <span class="thread__stat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>4 960</span>
+                <time class="thread__time" datetime="2026-12-09T08:20">6 ч назад</time>
+              </div>
+            </li>
+          </ul>
+
+          <div class="threads__empty" id="threadsEmpty" hidden>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <p class="threads__empty-title">Ничего не нашлось</p>
+            <p class="threads__empty-text">Попробуйте изменить запрос или сбросить фильтр раздела.</p>
+            <button class="btn btn--ghost btn--small" id="resetFilters" type="button">Сбросить фильтры</button>
+          </div>
+
+          <div class="threads__footer">
+            <p class="threads__count" id="threadsCount" aria-live="polite"></p>
+            <button class="btn btn--ghost btn--small" id="loadMore" type="button" hidden>Показать ещё</button>
+          </div>
+        </section>
+
+        <section class="communities reveal" id="communities" aria-labelledby="communitiesTitle">
+          <div class="section-head">
+            <h2 id="communitiesTitle">Сообщества по интересам</h2>
+            <a class="section-head__link" href="#communities">Все сообщества
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+
+          <div class="communities__grid">
+            <article class="community">
+              <div class="community__cover cover--games">
+                <span class="community__emoji" aria-hidden="true">🎮</span>
+                <span class="community__members">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+                  24,6 тыс.
+                </span>
+              </div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Игровая база</a></h3>
+                <p class="community__desc">Прохождения, билды, новости и трейлеры. Всё о больших и маленьких играх.</p>
+                <p class="community__meta">12 480 тем · 684 тыс. сообщений</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+
+            <article class="community">
+              <div class="community__cover cover--software">
+                <span class="community__emoji" aria-hidden="true">💻</span>
+                <span class="community__members">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+                  17,3 тыс.
+                </span>
+              </div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Софт и код</a></h3>
+                <p class="community__desc">Программы, скрипты, дистрибутивы Linux и ответы на вопросы по коду.</p>
+                <p class="community__meta">8 214 тем · 412 тыс. сообщений</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+
+            <article class="community">
+              <div class="community__cover cover--hardware">
+                <span class="community__emoji" aria-hidden="true">🧰</span>
+                <span class="community__members">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+                  12,9 тыс.
+                </span>
+              </div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Железный цех</a></h3>
+                <p class="community__desc">Сборки, апгрейды, разгон и диагностика. Советы бывалых и разборы конфигураций.</p>
+                <p class="community__meta">6 903 темы · 298 тыс. сообщений</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+
+            <article class="community">
+              <div class="community__cover cover--mobile">
+                <span class="community__emoji" aria-hidden="true">📱</span>
+                <span class="community__members">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+                  15,1 тыс.
+                </span>
+              </div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Мобильная планета</a></h3>
+                <p class="community__desc">Android, iOS, кастомные прошивки, аксессуары и всё о смартфонах.</p>
+                <p class="community__meta">5 187 тем · 356 тыс. сообщений</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+
+            <article class="community">
+              <div class="community__cover cover--cinema">
+                <span class="community__emoji" aria-hidden="true">🎬</span>
+                <span class="community__members">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+                  9,8 тыс.
+                </span>
+              </div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Кино и сериалы</a></h3>
+                <p class="community__desc">Премьеры, финалы и теории — с аккуратными спойлерами под катом.</p>
+                <p class="community__meta">3 940 тем · 214 тыс. сообщений</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+
+            <article class="community">
+              <div class="community__cover cover--server">
+                <span class="community__emoji" aria-hidden="true">🖥️</span>
+                <span class="community__members">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+                  6,4 тыс.
+                </span>
+              </div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Домашний сервер</a></h3>
+                <p class="community__desc">Homelab, NAS, роутеры и умный дом. Как собрать инфраструктуру дома.</p>
+                <p class="community__meta">2 105 тем · 96 тыс. сообщений</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sidebar" aria-label="Дополнительная информация">
+        <section class="panel reveal">
+          <h2 class="panel__title">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 3.5 3 6.6 3 9a3 3 0 0 1-6 0c0-2.4 1-5.5 3-9Z"/><path d="M5 13c0 4 3 7 7 7s7-3 7-7"/></svg>
+            Сейчас обсуждают
+          </h2>
+          <ol class="trending">
+            <li>
+              <span class="trending__rank" aria-hidden="true">1</span>
+              <div>
+                <a class="trending__title" href="#discussions">Сборка ПК до 120 000 ₽ — что брать в декабре</a>
+                <p class="trending__meta"><span class="accent">+128</span> сообщений за час</p>
+              </div>
+            </li>
+            <li>
+              <span class="trending__rank" aria-hidden="true">2</span>
+              <div>
+                <a class="trending__title" href="#discussions">Android 16: обновляться или ждать?</a>
+                <p class="trending__meta"><span class="accent">+96</span> сообщений за час</p>
+              </div>
+            </li>
+            <li>
+              <span class="trending__rank" aria-hidden="true">3</span>
+              <div>
+                <a class="trending__title" href="#discussions">Nightreign: билды и мета коопа</a>
+                <p class="trending__meta"><span class="accent">+74</span> сообщения за час</p>
+              </div>
+            </li>
+            <li>
+              <span class="trending__rank" aria-hidden="true">4</span>
+              <div>
+                <a class="trending__title" href="#discussions">«Разделение»: финал и теории</a>
+                <p class="trending__meta"><span class="accent">+63</span> сообщения за час</p>
+              </div>
+            </li>
+            <li>
+              <span class="trending__rank" aria-hidden="true">5</span>
+              <div>
+                <a class="trending__title" href="#discussions">pacman, paru или yay — что выбрать?</a>
+                <p class="trending__meta"><span class="accent">+41</span> сообщение за час</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="panel reveal">
+          <h2 class="panel__title">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            Статистика сообщества
+          </h2>
+          <div class="stats-grid">
+            <div class="stat-box"><strong>128 400</strong><span>участников</span></div>
+            <div class="stat-box"><strong>46 200</strong><span>тем</span></div>
+            <div class="stat-box"><strong>1,8 млн</strong><span>сообщений</span></div>
+            <div class="stat-box"><strong>412</strong><span>новых сегодня</span></div>
+          </div>
+          <p class="online"><span class="pulse-dot" aria-hidden="true"></span>1 248 человек онлайн · 86 гостей</p>
+        </section>
+
+        <section class="panel reveal">
+          <h2 class="panel__title">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 20a6.6 6.6 0 0 0-2-4.7"/></svg>
+            Активные участники
+          </h2>
+          <ul class="authors">
+            <li>
+              <span class="avatar avatar--v5 avatar--sm" aria-hidden="true">К</span>
+              <span><span class="authors__name">Kira</span><span class="authors__role">Игровая база</span></span>
+              <span class="authors__count">12 480</span>
+            </li>
+            <li>
+              <span class="avatar avatar--v2 avatar--sm" aria-hidden="true">И</span>
+              <span><span class="authors__name">Warden</span><span class="authors__role">Модератор · Игры</span></span>
+              <span class="authors__count">9 218</span>
+            </li>
+            <li>
+              <span class="avatar avatar--v4 avatar--sm" aria-hidden="true">Х</span>
+              <span><span class="authors__name">homelab_ru</span><span class="authors__role">Домашний сервер</span></span>
+              <span class="authors__count">7 941</span>
+            </li>
+            <li>
+              <span class="avatar avatar--v1 avatar--sm" aria-hidden="true">Л</span>
+              <span><span class="authors__name">linuxoid</span><span class="authors__role">Софт и код</span></span>
+              <span class="authors__count">6 502</span>
+            </li>
+            <li>
+              <span class="avatar avatar--v3 avatar--sm" aria-hidden="true">Ф</span>
+              <span><span class="authors__name">FilmWatcher</span><span class="authors__role">Кино и сериалы</span></span>
+              <span class="authors__count">5 830</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="cta-card reveal">
+          <h3>Не нашли своё сообщество?</h3>
+          <p>Создайте его за пару минут: выберите тему, пригласите друзей и начните первое обсуждение.</p>
+          <a class="btn btn--small" href="#join">Создать сообщество</a>
+        </section>
+      </aside>
+    </div>
+
+    <section class="join-band" id="join" aria-labelledby="joinTitle">
+      <div class="container">
+        <div class="join-band__panel">
+          <div>
+            <h2 id="joinTitle">Готовы присоединиться?</h2>
+            <p>Регистрация занимает 20 секунд. Никакого спама — только обсуждения по делу.</p>
+          </div>
+          <div class="join-band__actions">
+            <a class="btn btn--dark" href="#join">Создать аккаунт</a>
+            <a class="btn btn--ghost-dark" href="#discussions">Сначала посмотреть</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="index.html" aria-label="Толк — на главную">
+            <span class="brand__mark" aria-hidden="true">Т</span>
+            <span class="brand__word">толк<span>.</span></span>
+          </a>
+          <p>Форумы и сообщества, где обсуждают игры, программы, железо и всё, о чём хочется поговорить.</p>
+        </div>
+        <div>
+          <h4>Разделы</h4>
+          <ul class="footer__links">
+            <li><a href="#discussions">Игры</a></li>
+            <li><a href="#discussions">Программы</a></li>
+            <li><a href="#discussions">Железо</a></li>
+            <li><a href="#discussions">Мобильные</a></li>
+            <li><a href="#discussions">Технологии</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Сообщество</h4>
+          <ul class="footer__links">
+            <li><a href="#footer">Правила форума</a></li>
+            <li><a href="#footer">Помощь новичкам</a></li>
+            <li><a href="#footer">Модерация</a></li>
+            <li><a href="#footer">Статус сервиса</a></li>
+            <li><a href="#footer">Обратная связь</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>О проекте</h4>
+          <ul class="footer__links">
+            <li><a href="#footer">О нас</a></li>
+            <li><a href="#footer">Блог</a></li>
+            <li><a href="#footer">Вакансии</a></li>
+            <li><a href="#footer">Реклама</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>© <span id="year">2026</span> Толк. Сделано сообществом.</p>
+        <p><a href="#footer">Политика конфиденциальности</a> · <a href="#footer">Условия использования</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
