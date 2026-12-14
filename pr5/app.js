@@ -4,6 +4,84 @@ const PROFILE_STORAGE_KEYS = {
   firstVisit: "alyaStore:firstVisit",
 };
 
+const COOKIE_NAMES = {
+  campaignSource: "alyaStore_utm_source",
+  consent: "alyaStore_cookie_consent",
+  cart: "alyaStore_cart",
+};
+
+const SECONDS_PER_DAY = 24 * 60 * 60;
+
+export class CookieManager {
+  constructor() {
+    this.consentBanner = document.querySelector("#cookie-consent");
+    this.acceptCookiesButton = document.querySelector("#accept-cookies");
+  }
+
+  init() {
+    const campaignSource = new URLSearchParams(window.location.search).get("utm_source");
+    if (campaignSource) {
+      this.set(COOKIE_NAMES.campaignSource, campaignSource, 7 * SECONDS_PER_DAY);
+    }
+
+    this.consentBanner.hidden = this.get(COOKIE_NAMES.consent) === "accepted";
+    this.acceptCookiesButton.addEventListener("click", () => {
+      this.set(COOKIE_NAMES.consent, "accepted", 30 * SECONDS_PER_DAY);
+      this.consentBanner.hidden = true;
+    });
+  }
+
+  get(name) {
+    if (window.location.protocol === "file:") {
+      const stored = localStorage.getItem(this.fileStorageKey(name));
+      if (!stored) {
+        return null;
+      }
+
+      const entry = JSON.parse(stored);
+      if (entry.expiresAt <= Date.now()) {
+        localStorage.removeItem(this.fileStorageKey(name));
+        return null;
+      }
+
+      return entry.value;
+    }
+
+    const cookie = document.cookie
+      .split(/;\s*/)
+      .find((entry) => entry.startsWith(`${name}=`));
+
+    return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : null;
+  }
+
+  set(name, value, maxAge) {
+    if (window.location.protocol === "file:") {
+      localStorage.setItem(
+        this.fileStorageKey(name),
+        JSON.stringify({ value, expiresAt: Date.now() + maxAge * 1000 }),
+      );
+      return;
+    }
+
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=/; SameSite=Lax${secure}`;
+  }
+
+  remove(name) {
+    if (window.location.protocol === "file:") {
+      localStorage.removeItem(this.fileStorageKey(name));
+      return;
+    }
+
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+  }
+
+  fileStorageKey(name) {
+    return `alyaStore:fileCookie:${name}`;
+  }
+}
+
 export class UserProfile {
   constructor(storage = localStorage) {
     this.storage = storage;
@@ -40,8 +118,9 @@ export class UserProfile {
 }
 
 export class StorePage {
-  constructor() {
+  constructor(cookies) {
     this.page = document.documentElement;
+    this.cookies = cookies;
     this.profile = new UserProfile();
     this.themeToggle = document.querySelector("#theme-toggle");
     this.productDialog = document.querySelector("#product-dialog");
@@ -52,7 +131,7 @@ export class StorePage {
     this.cartEmpty = document.querySelector("#cart-empty");
     this.cartTotal = document.querySelector("#cart-total");
     this.clearCartButton = document.querySelector("#clear-cart");
-    this.cart = new Map();
+    this.cart = this.loadCart();
   }
 
   init() {
@@ -78,6 +157,7 @@ export class StorePage {
     });
     this.clearCartButton.addEventListener("click", () => {
       this.cart.clear();
+      this.saveCart();
       this.renderCart();
     });
 
@@ -148,6 +228,7 @@ export class StorePage {
       this.cart.set(name, { name, price, quantity: 1 });
     }
 
+    this.saveCart();
     this.renderCart();
   }
 
@@ -192,6 +273,7 @@ export class StorePage {
       removeButton.setAttribute("aria-label", `Удалить ${product.name} из корзины`);
       removeButton.addEventListener("click", () => {
         this.cart.delete(product.name);
+        this.saveCart();
         this.renderCart();
       });
 
@@ -218,7 +300,54 @@ export class StorePage {
       this.cart.delete(name);
     }
 
+    this.saveCart();
     this.renderCart();
+  }
+
+  loadCart() {
+    const savedCart = this.cookies.get(COOKIE_NAMES.cart);
+    if (!savedCart) {
+      return new Map();
+    }
+
+    const products = JSON.parse(savedCart);
+    if (!Array.isArray(products)) {
+      throw new TypeError("Saved cart cookie must contain an array.");
+    }
+
+    const cart = new Map();
+    products.forEach((product) => {
+      if (
+        !product
+        || typeof product.name !== "string"
+        || !Number.isFinite(product.price)
+        || !Number.isInteger(product.quantity)
+        || product.quantity < 1
+      ) {
+        throw new TypeError("Saved cart cookie contains an invalid product.");
+      }
+
+      cart.set(product.name, {
+        name: product.name,
+        price: product.price,
+        quantity: product.quantity,
+      });
+    });
+
+    return cart;
+  }
+
+  saveCart() {
+    if (this.cart.size === 0) {
+      this.cookies.remove(COOKIE_NAMES.cart);
+      return;
+    }
+
+    this.cookies.set(
+      COOKIE_NAMES.cart,
+      JSON.stringify(Array.from(this.cart.values())),
+      7 * SECONDS_PER_DAY,
+    );
   }
 
   formatPrice(price) {
@@ -265,7 +394,9 @@ export class SessionMetrics {
 }
 
 export function initializeStorePage() {
-  new StorePage().init();
+  const cookies = new CookieManager();
+  cookies.init();
+  new StorePage(cookies).init();
   new SessionMetrics().init();
 }
 
