@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drawn — витрина Pencil Kit</title>
+    <link rel="stylesheet" href="PSt.css">
+    <script src="PSc.js" defer></script>
+    <style>
+        /* только вёрстка витрины, не часть комплекта */
+        main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+        .p-panel { margin: 0 0 20px; }
+    </style>
+</head>
+<body class="pencil">
+
+<main>
+    <h1>Витрина Pencil Kit: «цветные карандаши на бумаге»</h1>
+    <p>Каждый элемент лежит в отдельном блоке <code>.p-panel</code> — красим и «рисуем» по одному.</p>
+
+    <!-- Заголовки -->
+    <section class="p-panel" id="headings">
+        <h2 class="p-label">Заголовки</h2>
+        <h1>Заголовок H1</h1>
+        <h2>Заголовок H2</h2>
+        <h3>Заголовок H3</h3>
+        <h4>Заголовок H4</h4>
+        <h5>Заголовок H5</h5>
+        <h6>Заголовок H6</h6>
+    </section>
+
+    <!-- Текст -->
+    <section class="p-panel" id="text">
+        <h2 class="p-label">Текст</h2>
+        <p>Обычный абзац с <strong>жирным</strong>, <em>курсивом</em>, <a href="#text">ссылкой</a>, <mark>выделением</mark> и <small>мелким текстом</small>.</p>
+        <p>Вторая строка абзаца, чтобы проверить межстрочный интервал и «дрожащие» края карандашного текста.</p>
+        <blockquote>Цитата: бумага всё стерпит, а карандаш — тем более.</blockquote>
+        <pre><code>const pencil = true; // блок кода</code></pre>
+        <hr>
+    </section>
+
+    <!-- Списки -->
+    <section class="p-panel" id="lists">
+        <h2 class="p-label">Списки</h2>
+        <ul>
+            <li>Маркированный пункт</li>
+            <li>Ещё пункт
+                <ul><li>Вложенный пункт</li></ul>
+            </li>
+        </ul>
+        <ol>
+            <li>Первый шаг</li>
+            <li>Второй шаг</li>
+        </ol>
+        <dl>
+            <dt>Термин</dt>
+            <dd>Определение термина.</dd>
+        </dl>
+    </section>
+
+    <!-- Кнопки -->
+    <section class="p-panel" id="buttons">
+        <h2 class="p-label">Кнопки</h2>
+        <button type="button">Обычная кнопка</button>
+        <button type="button" class="p-btn p-btn--primary">Основная</button>
+        <button type="button" class="p-btn p-btn--ghost">Призрачная</button>
+        <button type="button" class="p-btn p-btn--small">Маленькая</button>
+        <button type="button" disabled>Неактивная</button>
+        <button type="button" class="icon-btn" aria-label="Меню">☰</button>
+    </section>
+
+    <!-- Ссылки-чипы и бейджи -->
+    <section class="p-panel" id="chips">
+        <h2 class="p-label">Чипы и бейджи</h2>
+        <a class="p-chip" href="#chips">#тег</a>
+        <a class="p-chip" href="#chips">#карандаш</a>
+        <span class="badge">Бейдж</span>
+        <span class="avatar" aria-hidden="true">А</span>
+    </section>
+
+    <!-- Формы -->
+    <section class="p-panel" id="forms">
+        <h2 class="p-label">Формы</h2>
+        <form>
+            <fieldset>
+                <legend>Поля ввода</legend>
+                <label for="fText">Текст</label>
+                <input type="text" id="fText" placeholder="Введите текст">
+                <label for="fSearch">Поиск</label>
+                <input type="search" id="fSearch" placeholder="Найти…">
+                <label for="fPass">Пароль</label>
+                <input type="password" id="fPass" placeholder="••••••">
+                <label for="fArea">Textarea</label>
+                <textarea id="fArea" rows="3" placeholder="Несколько строк…"></textarea>
+                <label for="fSelect">Select</label>
+                <select id="fSelect">
+                    <option>Вариант 1</option>
+                    <option>Вариант 2</option>
+                </select>
+            </fieldset>
+            <fieldset>
+                <legend>Переключатели</legend>
+                <label><input type="checkbox" checked> Чекбокс</label>
+                <label><input type="checkbox"> Ещё чекбокс</label>
+                <label><input type="radio" name="r" checked> Радио 1</label>
+                <label><input type="radio" name="r"> Радио 2</label>
+                <label for="fRange">Ползунок</label>
+                <input type="range" id="fRange" min="0" max="100" value="40">
+            </fieldset>
+            <button type="submit" class="p-btn p-btn--primary">Отправить</button>
+        </form>
+    </section>
+
+    <!-- Таблица -->
+    <section class="p-panel" id="table">
+        <h2 class="p-label">Таблица</h2>
+        <table border="1" cellspacing="0" cellpadding="10">
+            <thead>
+                <tr><th>№</th><th>Цвет</th><th>Темы</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Красный</td><td>12</td></tr>
+                <tr><td>2</td><td>Синий</td><td>34</td></tr>
+                <tr><td>3</td><td>Зелёный</td><td>56</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Картинки: важные «приклеены», неважные — карандашный набросок -->
+    <section class="p-panel p-panel--flat" id="images">
+        <h2 class="p-label">Картинки</h2>
+        <p>Важная — как приклеенная к листу:</p>
+        <img class="p-img--pasted" src="../site/favicon.svg" alt="Важная картинка" width="96" height="96">
+        <figure>
+            <img class="p-img--sketch" src="../site/favicon.svg" alt="Неважная картинка" width="160" height="160">
+            <figcaption>Неважная — расплывчатый карандашный набросок</figcaption>
+        </figure>
+    </section>
+
+    <!-- Карточка -->
+    <section class="p-panel" id="card">
+        <h2 class="p-label">Карточка</h2>
+        <article class="p-card">
+            <h3>Название карточки</h3>
+            <p>Короткое описание, чтобы проверить фон, рамку и тень «на бумаге».</p>
+            <button type="button" class="p-btn p-btn--ghost p-btn--small">Действие</button>
+        </article>
+    </section>
+
+    <!-- Прочее -->
+    <section class="p-panel" id="misc">
+        <h2 class="p-label">Прочее</h2>
+        <details>
+            <summary>Раскрывающийся блок (details)</summary>
+            <p>Содержимое, которое появляется при раскрытии.</p>
+        </details>
+        <label for="fProgress">Прогресс</label>
+        <progress id="fProgress" value="60" max="100">60%</progress>
+        <nav aria-label="Пример навигации">
+            <ul>
+                <li><a href="#headings">Главная</a></li>
+                <li><a href="#buttons">Кнопки</a></li>
+                <li><a href="#forms">Формы</a></li>
+            </ul>
+        </nav>
+    </section>
+</main>
+
+</body>
+</html>

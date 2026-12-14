@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Толк — макет для тестирования стилей и скриптов</title>
+  <!-- Подключить позже: <link rel="stylesheet" href="mockup.css"> -->
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Шапка: бургер, бренд, поиск, авторизация, переключатель темы -->
+  <header class="site-header">
+    <div class="topbar">
+      <div class="container topbar__inner">
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Открыть меню">☰</button>
+        <a class="brand" href="mockup.html"><span class="brand__mark">Т</span><span class="brand__word">толк<span>.</span></span></a>
+        <form class="search search--header" role="search" data-search-form>
+          <label class="visually-hidden" for="headerSearch">Поиск</label>
+          <input type="search" id="headerSearch" placeholder="Найти тему или сообщество" autocomplete="off">
+        </form>
+        <div class="topbar__actions">
+          <a class="btn btn--ghost" href="#join">Войти</a>
+          <a class="btn btn--primary" href="#join">Создать аккаунт</a>
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Переключить тему">◐</button>
+        </div>
+      </div>
+    </div>
+    <nav class="subnav" id="primaryNav" aria-label="Основная навигация">
+      <div class="container subnav__inner">
+        <ul class="subnav__list">
+          <li><a class="is-active" href="mockup.html" aria-current="page">Главная</a></li>
+          <li><a href="#discussions">Форумы</a></li>
+          <li><a href="#communities">Сообщества</a></li>
+        </ul>
+        <p class="subnav__meta"><span class="pulse-dot"></span>1 248 онлайн</p>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Герой: заголовок, поиск, статистика -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__panel">
+          <h1 class="hero__title">Место, где живут <em>обсуждения</em></h1>
+          <p class="hero__lead">Короткое описание форума для проверки типографики и отступов.</p>
+          <form class="hero__search" role="search" data-search-form>
+            <div class="search search--hero">
+              <label class="visually-hidden" for="heroSearch">Поиск</label>
+              <input type="search" id="heroSearch" placeholder="С чего начнём?" autocomplete="off">
+            </div>
+            <button class="btn btn--primary" type="submit">Искать</button>
+          </form>
+          <dl class="hero__stats">
+            <div class="hero__stat"><dt>Тем</dt><dd><strong>46 200</strong></dd></div>
+            <div class="hero__stat"><dt>Сообщений</dt><dd><strong>1,8 млн</strong></dd></div>
+            <div class="hero__stat"><dt>Онлайн</dt><dd><strong>1 248</strong></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Разделы форума: сетка карточек-ссылок с data-filter -->
+    <section class="categories" aria-labelledby="categoriesTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="categoriesTitle">Разделы форума</h2>
+        </div>
+        <div class="categories__grid">
+          <a class="category" href="#discussions" data-filter="games"><span class="category__name">Игры</span><span class="category__count">12 480 тем</span></a>
+          <a class="category" href="#discussions" data-filter="software"><span class="category__name">Программы</span><span class="category__count">8 214 тем</span></a>
+          <a class="category" href="#discussions" data-filter="hardware"><span class="category__name">Железо</span><span class="category__count">6 903 темы</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container main-layout">
+      <div class="main-layout__main">
+        <!-- Обсуждения: табы-фильтры + список тем + пустое состояние + счётчик -->
+        <section class="panel discussions" id="discussions" aria-labelledby="discussionsTitle">
+          <div class="panel__head">
+            <h2 class="panel__title" id="discussionsTitle">Популярные обсуждения</h2>
+            <div class="tabs" role="group" aria-label="Фильтр по разделу">
+              <button class="tab is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+              <button class="tab" type="button" data-filter="games" aria-pressed="false">Игры</button>
+              <button class="tab" type="button" data-filter="software" aria-pressed="false">Программы</button>
+              <button class="tab" type="button" data-filter="hardware" aria-pressed="false">Железо</button>
+            </div>
+          </div>
+
+          <ul class="threads">
+            <li class="thread" data-category="games">
+              <span class="avatar avatar--v2" aria-hidden="true">И</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Игры</span><span class="thread__pin">Закреплено</span></div>
+                <a class="thread__title" href="#discussions">Elden Ring: Nightreign — первые впечатления</a>
+                <p class="thread__excerpt">Классы, мета-оружие и кооп втроём.</p>
+                <ul class="thread__tags"><li>#EldenRing</li><li>#кооп</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat">342</span>
+                <span class="thread__stat">12 480</span>
+                <time class="thread__time" datetime="2026-12-09T14:05">4 мин назад</time>
+              </div>
+            </li>
+            <li class="thread" data-category="software">
+              <span class="avatar avatar--v4" aria-hidden="true">Л</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Программы</span></div>
+                <a class="thread__title" href="#discussions">pacman, paru или yay — что выбрать?</a>
+                <p class="thread__excerpt">Сравнение менеджеров пакетов для Arch.</p>
+                <ul class="thread__tags"><li>#ArchLinux</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat">96</span>
+                <span class="thread__stat">5 120</span>
+                <time class="thread__time" datetime="2026-12-09T13:51">18 мин назад</time>
+              </div>
+            </li>
+            <li class="thread thread--extra" data-category="hardware">
+              <span class="avatar avatar--v6" aria-hidden="true">С</span>
+              <div class="thread__body">
+                <div class="thread__top"><span class="thread__badge">Железо</span></div>
+                <a class="thread__title" href="#discussions">Сборка ПК до 120 000 ₽: что брать в декабре</a>
+                <p class="thread__excerpt">Три конфигурации под 1080p, 1440p и видео.</p>
+                <ul class="thread__tags"><li>#сборкаПК</li></ul>
+              </div>
+              <div class="thread__stats">
+                <span class="thread__stat">512</span>
+                <span class="thread__stat">28 740</span>
+                <time class="thread__time" datetime="2026-12-09T14:02">7 мин назад</time>
+              </div>
+            </li>
+          </ul>
+
+          <div class="threads__empty" id="threadsEmpty" hidden>
+            <p class="threads__empty-title">Ничего не нашлось</p>
+            <button class="btn btn--ghost btn--small" id="resetFilters" type="button">Сбросить фильтры</button>
+          </div>
+
+          <div class="threads__footer">
+            <p class="threads__count" id="threadsCount" aria-live="polite"></p>
+            <button class="btn btn--ghost btn--small" id="loadMore" type="button" hidden>Показать ещё</button>
+          </div>
+        </section>
+
+        <!-- Сообщества: карточки с кнопкой «Вступить» (data-join) -->
+        <section class="communities" id="communities" aria-labelledby="communitiesTitle">
+          <div class="section-head">
+            <h2 id="communitiesTitle">Сообщества по интересам</h2>
+          </div>
+          <div class="communities__grid">
+            <article class="community">
+              <div class="community__cover cover--games"><span class="community__emoji">🎮</span><span class="community__members">24,6 тыс.</span></div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Игровая база</a></h3>
+                <p class="community__desc">Прохождения, билды и новости.</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+            <article class="community">
+              <div class="community__cover cover--software"><span class="community__emoji">💻</span><span class="community__members">17,3 тыс.</span></div>
+              <div class="community__body">
+                <h3 class="community__name"><a href="#communities">Софт и код</a></h3>
+                <p class="community__desc">Программы, скрипты и дистрибутивы.</p>
+                <button class="btn btn--ghost btn--small btn--block" type="button" data-join aria-pressed="false">Вступить</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- Сайдбар: тренды и статистика -->
+      <aside class="sidebar" aria-label="Дополнительная информация">
+        <section class="panel">
+          <h2 class="panel__title">Сейчас обсуждают</h2>
+          <ol class="trending">
+            <li><span class="trending__rank">1</span><div><a class="trending__title" href="#discussions">Сборка ПК до 120 000 ₽</a><p class="trending__meta"><span class="accent">+128</span> за час</p></div></li>
+            <li><span class="trending__rank">2</span><div><a class="trending__title" href="#discussions">pacman, paru или yay?</a><p class="trending__meta"><span class="accent">+41</span> за час</p></div></li>
+          </ol>
+        </section>
+        <section class="panel">
+          <h2 class="panel__title">Статистика</h2>
+          <div class="stats-grid">
+            <div class="stat-box"><strong>128 400</strong><span>участников</span></div>
+            <div class="stat-box"><strong>412</strong><span>новых сегодня</span></div>
+          </div>
+          <p class="online"><span class="pulse-dot"></span>1 248 онлайн</p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Полоса регистрации -->
+    <section class="join-band" id="join" aria-labelledby="joinTitle">
+      <div class="container">
+        <div class="join-band__panel">
+          <div>
+            <h2 id="joinTitle">Готовы присоединиться?</h2>
+            <p>Регистрация занимает 20 секунд.</p>
+          </div>
+          <div class="join-band__actions">
+            <a class="btn btn--dark" href="#join">Создать аккаунт</a>
+            <a class="btn btn--ghost-dark" href="#discussions">Сначала посмотреть</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="site-footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="mockup.html"><span class="brand__mark">Т</span><span class="brand__word">толк<span>.</span></span></a>
+          <p>Форумы и сообщества.</p>
+        </div>
+        <div>
+          <h4>Разделы</h4>
+          <ul class="footer__links">
+            <li><a href="#discussions">Игры</a></li>
+            <li><a href="#discussions">Программы</a></li>
+            <li><a href="#discussions">Железо</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Сообщество</h4>
+          <ul class="footer__links">
+            <li><a href="#footer">Правила</a></li>
+            <li><a href="#footer">Помощь</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>© <span id="year">2026</span> Толк. Сделано сообществом.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Подключить позже: <script src="mockup.js"></script> -->
+</body>
+</html>
