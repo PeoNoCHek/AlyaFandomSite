@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Магазин — Alya Store</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page-background: #fff;
+      --page-text: #111;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page-background: #000000;
+      --page-text: #f2f2f2;
+    }
+
+    body {
+      background: var(--page-background);
+      color: var(--page-text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Alya Store</h1>
+    <div class="header-actions">
+      <button id="cart-toggle" type="button">Корзина (<span id="cart-count" aria-live="polite">0</span>)</button>
+      <button id="theme-toggle" type="button" aria-pressed="false">Включить тёмную тему</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>Наши товары</h2>
+      <p>Выберите что-нибудь для себя.</p>
+    </section>
+
+    <section class="products" aria-label="Товары">
+      <article class="product">
+        <h2>Футболка</h2>
+        <div class="product-image" aria-hidden="true">👕</div>
+        <p>Удобная хлопковая футболка на каждый день.</p>
+        <div class="price">1 490 ₽</div>
+        <div class="product-actions">
+          <button class="view-product" type="button" data-name="Футболка" data-description="Удобная хлопковая футболка на каждый день." data-price="1 490 ₽">Посмотреть товар</button>
+          <button class="add-to-cart" type="button" data-name="Футболка" data-price="1490">В корзину</button>
+        </div>
+      </article>
+
+      <article class="product">
+        <h2>Кружка</h2>
+        <div class="product-image" aria-hidden="true">☕</div>
+        <p>Керамическая кружка для любимого напитка.</p>
+        <div class="price">790 ₽</div>
+        <div class="product-actions">
+          <button class="view-product" type="button" data-name="Кружка" data-description="Керамическая кружка для любимого напитка." data-price="790 ₽">Посмотреть товар</button>
+          <button class="add-to-cart" type="button" data-name="Кружка" data-price="790">В корзину</button>
+        </div>
+      </article>
+
+      <article class="product">
+        <h2>Рюкзак</h2>
+        <div class="product-image" aria-hidden="true">🎒</div>
+        <p>Лёгкий рюкзак для прогулок и поездок.</p>
+        <div class="price">2 990 ₽</div>
+        <div class="product-actions">
+          <button class="view-product" type="button" data-name="Рюкзак" data-description="Лёгкий рюкзак для прогулок и поездок." data-price="2 990 ₽">Посмотреть товар</button>
+          <button class="add-to-cart" type="button" data-name="Рюкзак" data-price="2990">В корзину</button>
+        </div>
+      </article>
+
+      <article class="product">
+        <h2>Блокнот</h2>
+        <div class="product-image" aria-hidden="true">📓</div>
+        <p>Компактный блокнот для идей и заметок.</p>
+        <div class="price">490 ₽</div>
+        <div class="product-actions">
+          <button class="view-product" type="button" data-name="Блокнот" data-description="Компактный блокнот для идей и заметок." data-price="490 ₽">Посмотреть товар</button>
+          <button class="add-to-cart" type="button" data-name="Блокнот" data-price="490">В корзину</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="product-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-description"></p>
+    <p id="dialog-price" class="price"></p>
+    <button id="close-dialog" type="button">Закрыть</button>
+  </dialog>
+
+  <dialog id="cart-dialog" aria-labelledby="cart-title">
+    <h2 id="cart-title">Корзина</h2>
+    <ul id="cart-items" class="cart-items" aria-live="polite"></ul>
+    <p id="cart-empty">Корзина пока пуста.</p>
+    <p class="cart-total">Итого: <span id="cart-total">0 ₽</span></p>
+    <div class="cart-dialog-actions">
+      <button id="clear-cart" type="button">Очистить</button>
+      <button id="close-cart" type="button">Закрыть</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
