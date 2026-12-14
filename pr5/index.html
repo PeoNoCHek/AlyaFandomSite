@@ -25,7 +25,7 @@
 </head>
 <body>
   <header>
-    <h1>Alya Store</h1>
+    <h1><b>МАГАЗИН</b></h1>
     <div class="header-actions">
       <button id="cart-toggle" type="button">Корзина (<span id="cart-count" aria-live="polite">0</span>)</button>
       <button id="theme-toggle" type="button" aria-pressed="false">Включить тёмную тему</button>
@@ -36,6 +36,13 @@
     <section class="intro">
       <h2>Наши товары</h2>
       <p>Выберите что-нибудь для себя.</p>
+    </section>
+
+    <section aria-labelledby="session-metrics-title">
+      <h2 id="session-metrics-title">Сессионные метрики страницы</h2>
+      <p>Клики за сессию: <span id="session-click-count">0</span></p>
+      <p>Просмотры страниц за сессию: <span id="session-page-views">0</span></p>
+      <p>Начало сессии: <time id="session-started-at"></time></p>
     </section>
 
     <section class="products" aria-label="Товары">

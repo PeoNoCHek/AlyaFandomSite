@@ -145,8 +145,47 @@ export class StorePage {
   }
 }
 
+export class SessionMetrics {
+  constructor() {
+    this.storageKeys = {
+      clicks: "alyaStore:sessionClicks",
+      pageViews: "alyaStore:sessionPageViews",
+      startedAt: "alyaStore:sessionStartedAt",
+    };
+    this.clicks = Number(sessionStorage.getItem(this.storageKeys.clicks)) || 0;
+    this.pageViews = Number(sessionStorage.getItem(this.storageKeys.pageViews)) || 0;
+    this.startedAt = sessionStorage.getItem(this.storageKeys.startedAt);
+  }
+
+  init() {
+    if (!this.startedAt) {
+      this.startedAt = String(Date.now());
+      sessionStorage.setItem(this.storageKeys.startedAt, this.startedAt);
+    }
+
+    this.pageViews += 1;
+    sessionStorage.setItem(this.storageKeys.pageViews, String(this.pageViews));
+
+    document.addEventListener("click", () => {
+      this.clicks += 1;
+      sessionStorage.setItem(this.storageKeys.clicks, String(this.clicks));
+      this.render();
+    }, true);
+
+    this.render();
+  }
+
+  render() {
+    document.querySelector("#session-click-count").textContent = String(this.clicks);
+    document.querySelector("#session-page-views").textContent = String(this.pageViews);
+    document.querySelector("#session-started-at").dateTime = new Date(Number(this.startedAt)).toISOString();
+    document.querySelector("#session-started-at").textContent = new Date(Number(this.startedAt)).toLocaleString("ru-RU");
+  }
+}
+
 export function initializeStorePage() {
   new StorePage().init();
+  new SessionMetrics().init();
 }
 
 if (document.readyState === "loading") {
