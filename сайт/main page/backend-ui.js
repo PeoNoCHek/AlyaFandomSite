@@ -32,7 +32,7 @@
 
   function authForm(mode) {
     var register = mode === 'register';
-    dialog.innerHTML = '<form method="dialog" class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button>' +
+    dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close" aria-label="Закрыть">×</button>' +
       '<h2>' + (register ? 'Создать аккаунт' : 'Войти') + '</h2>' +
       '<label>Имя пользователя<input name="username" required minlength="3" maxlength="32" autocomplete="username"></label>' +
       '<label>Пароль<input name="password" type="password" required minlength="8" autocomplete="' + (register ? 'new-password' : 'current-password') + '"></label>' +
@@ -40,6 +40,7 @@
       '<button class="form-switch" type="button" data-switch>' + (register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Создать') + '</button></form>';
     dialog.showModal();
     var form = dialog.querySelector('form');
+    dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
     dialog.querySelector('[data-switch]').onclick = function () { authForm(register ? 'login' : 'register'); };
     form.onsubmit = function (event) {
       event.preventDefault();
@@ -161,12 +162,13 @@
   }
 
   function articleForm() {
-    dialog.innerHTML = '<form method="dialog" class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button><h2>Новая статья</h2>' +
+    dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close" aria-label="Закрыть">×</button><h2>Новая статья</h2>' +
       '<label>Заголовок<input name="title" required minlength="3" maxlength="180"></label>' +
       '<label>Раздел<select name="category"><option value="games">Игры</option><option value="software">Программы</option><option value="hardware">Железо</option><option value="mobile">Мобильные</option><option value="tech">Технологии</option><option value="cinema">Кино</option><option value="science">Наука</option><option value="offtop">Оффтоп</option></select></label>' +
         '<label>Текст<textarea name="body" required rows="7"></textarea></label><label>Обложка (необязательно, до 5 МБ)<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></label><p data-message role="alert"></p><button class="btn btn--primary" type="submit">Опубликовать</button></form>';
     dialog.showModal();
     var form = dialog.querySelector('form');
+      dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
     form.onsubmit = function (event) {
       event.preventDefault();
         request('/articles', { method: 'POST', body: JSON.stringify({ title: form.title.value, body: form.body.value, category: form.category.value }) })
