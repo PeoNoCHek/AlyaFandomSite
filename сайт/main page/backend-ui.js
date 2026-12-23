@@ -3,6 +3,9 @@
   'use strict';
   var api = '/api';
   var currentUser = null;
+  var loadedArticles = [];
+  var activeCategory = 'all';
+  var activeQuery = '';
   var dialog = document.createElement('dialog');
   dialog.className = 'site-dialog';
   document.body.appendChild(dialog);
@@ -51,6 +54,17 @@
   }
 
   function updateAccountLinks() {
+    if (currentUser) {
+      ['.topbar__actions', '.subnav__auth'].forEach(function (selector) {
+        var area = document.querySelector(selector);
+        if (!area) return;
+        area.querySelectorAll('a[href="#join"]').forEach(function (link) { link.remove(); });
+        if (!area.querySelector('[data-logged-create]')) {
+          var createButton = document.createElement('button'); createButton.type = 'button'; createButton.className = 'btn btn--primary' + (selector === '.subnav__auth' ? ' btn--small' : ''); createButton.textContent = 'Создать'; createButton.dataset.loggedCreate = 'true'; createButton.onclick = articleForm; area.insertBefore(createButton, area.querySelector('#themeToggle'));
+          var logoutButton = document.createElement('button'); logoutButton.type = 'button'; logoutButton.className = 'btn btn--ghost' + (selector === '.subnav__auth' ? ' btn--small' : ''); logoutButton.textContent = 'Выйти'; logoutButton.dataset.loggedLogout = 'true'; logoutButton.onclick = function () { request('/logout', { method: 'POST' }).then(function () { currentUser = null; window.location.href = '/'; }).catch(function (error) { alert(error.message); }); }; area.insertBefore(logoutButton, area.querySelector('#themeToggle'));
+        }
+      });
+    }
     document.querySelectorAll('a[href="#join"]').forEach(function (link) {
       if (!currentUser) return;
       if (link.textContent.toLowerCase().includes('аккаунт')) {
@@ -70,6 +84,7 @@
     document.querySelectorAll('a[href="#join"]').forEach(function (link) {
       link.onclick = function (event) {
         event.preventDefault();
+        if (currentUser && link.textContent.toLowerCase().includes('личный кабинет')) { window.location.href = '/account'; return; }
         if (!currentUser) return authForm(link.textContent.toLowerCase().includes('аккаунт') ? 'register' : 'login');
         if (link.textContent.toLowerCase().includes('создать тему') || link.textContent.toLowerCase().includes('сообщество')) return articleForm();
         dialog.innerHTML = '<div class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button><h2>Привет, ' + safe(currentUser.username) + '!</h2><button class="btn btn--primary" data-new>Создать статью</button> <button class="btn" data-logout>Выйти</button></div>';
@@ -125,10 +140,10 @@
   }
 
   function editArticle(article) {
-    dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close">×</button><h2>Редактировать статью</h2><label>Заголовок<input name="title" required></label><label>Раздел<input name="category" required></label><label>Текст<textarea name="body" required rows="8"></textarea></label><p data-message></p><button class="btn btn--primary">Сохранить</button></form>';
-    var form = dialog.querySelector('form'); form.title.value = article.title; form.category.value = article.category; form.body.value = article.body; dialog.showModal();
+    dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close">×</button><h2>Редактировать статью</h2><label>Заголовок<input name="title" required></label><fieldset class="category-choices"><legend>Категории</legend>' + categoryOptions(article.category.split(',')) + '</fieldset><label>Текст<textarea name="body" required rows="8"></textarea></label><p data-message></p><button class="btn btn--primary">Сохранить</button></form>';
+    var form = dialog.querySelector('form'); form.title.value = article.title; form.body.value = article.body; dialog.showModal();
     dialog.querySelector('.dialog-close').onclick = function () { showAccount(); };
-    form.onsubmit = function (event) { event.preventDefault(); request('/articles/' + article.id, { method: 'PUT', body: JSON.stringify({ title: form.title.value, category: form.category.value, body: form.body.value }) }).then(showAccount).catch(function (error) { showError(form, error); }); };
+    form.onsubmit = function (event) { event.preventDefault(); var categories = selectedCategories(form); if (!categories.length) { showError(form, new Error('Выберите хотя бы одну категорию')); return; } request('/articles/' + article.id, { method: 'PUT', body: JSON.stringify({ title: form.title.value, category: categories.join(','), body: form.body.value }) }).then(showAccount).catch(function (error) { showError(form, error); }); };
   }
 
   function showStaffPanel() {
@@ -164,18 +179,27 @@
   function articleForm() {
     dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close" aria-label="Закрыть">×</button><h2>Новая статья</h2>' +
       '<label>Заголовок<input name="title" required minlength="3" maxlength="180"></label>' +
-      '<label>Раздел<select name="category"><option value="games">Игры</option><option value="software">Программы</option><option value="hardware">Железо</option><option value="mobile">Мобильные</option><option value="tech">Технологии</option><option value="cinema">Кино</option><option value="science">Наука</option><option value="offtop">Оффтоп</option></select></label>' +
+      '<fieldset class="category-choices"><legend>Категории (можно выбрать несколько)</legend>' + categoryOptions() + '</fieldset>' +
         '<label>Текст<textarea name="body" required rows="7"></textarea></label><label>Обложка (необязательно, до 5 МБ)<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></label><p data-message role="alert"></p><button class="btn btn--primary" type="submit">Опубликовать</button></form>';
     dialog.showModal();
     var form = dialog.querySelector('form');
       dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
     form.onsubmit = function (event) {
       event.preventDefault();
-        request('/articles', { method: 'POST', body: JSON.stringify({ title: form.title.value, body: form.body.value, category: form.category.value }) })
+      var categories = selectedCategories(form);
+      if (!categories.length) { showError(form, new Error('Выберите хотя бы одну категорию')); return; }
+      request('/articles', { method: 'POST', body: JSON.stringify({ title: form.title.value, body: form.body.value, category: categories.join(',') }) })
           .then(function (article) { return form.image.files[0] ? uploadFile('/articles/' + article.id + '/image', form.image.files[0]) : article; })
           .then(function () { dialog.close(); window.location.reload(); }).catch(function (error) { showError(form, error); });
     };
   }
+
+  function categoryOptions(selected) {
+    var options = [['games','Игры'],['software','Программы'],['hardware','Железо'],['mobile','Мобильные'],['tech','Технологии'],['cinema','Кино'],['science','Наука'],['offtop','Оффтоп']];
+    return options.map(function (item) { return '<label><input type="checkbox" name="categories" value="' + item[0] + '"' + ((selected || []).includes(item[0]) ? ' checked' : '') + '> ' + item[1] + '</label>'; }).join('');
+  }
+
+  function selectedCategories(form) { return Array.prototype.map.call(form.querySelectorAll('input[name="categories"]:checked'), function (input) { return input.value; }); }
 
   function uploadFile(path, file) {
     var formData = new FormData(); formData.append('image', file);
@@ -184,6 +208,7 @@
 
   function loadArticles() {
     request('/articles').then(function (articles) {
+      loadedArticles = articles;
       var list = document.querySelector('.threads');
       if (!list) return;
       var old = list.querySelectorAll('.thread');
@@ -201,7 +226,50 @@
         item.querySelector('[data-open]').onclick = function () { showArticle(article.id); };
         item.querySelector('[data-profile]').onclick = function (event) { event.preventDefault(); showProfile(article.author); };
       });
+      bindArticleFilters();
+      applyArticleFilters();
     }).catch(function (error) { console.warn('API пока недоступен:', error.message); });
+  }
+
+  function bindArticleFilters() {
+    document.querySelectorAll('.tabs .tab, .category[data-filter]').forEach(function (control) {
+      if (control.dataset.apiFilterBound) return;
+      control.dataset.apiFilterBound = 'true';
+      control.addEventListener('click', function (event) {
+        if (control.classList.contains('category')) event.preventDefault();
+        activeCategory = control.dataset.filter || 'all';
+        document.querySelectorAll('.tabs .tab').forEach(function (tab) { var on = tab.dataset.filter === activeCategory; tab.classList.toggle('is-active', on); tab.setAttribute('aria-pressed', String(on)); });
+        applyArticleFilters();
+        if (control.classList.contains('category')) document.querySelector('#discussions').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    document.querySelectorAll('#headerSearch,#heroSearch').forEach(function (input) {
+      if (input.dataset.apiSearchBound) return;
+      input.dataset.apiSearchBound = 'true';
+      input.addEventListener('input', function () { activeQuery = input.value.trim().toLowerCase(); document.querySelectorAll('#headerSearch,#heroSearch').forEach(function (other) { if (other !== input) other.value = input.value; }); applyArticleFilters(); });
+    });
+  }
+
+  function applyArticleFilters() {
+    var list = document.querySelector('.threads'); if (!list) return;
+    var rows = Array.prototype.slice.call(list.querySelectorAll('.thread'));
+    var shown = 0;
+    rows.forEach(function (row) {
+      var cats = (row.dataset.category || '').split(',');
+      var matchesCategory = activeCategory === 'all' || cats.includes(activeCategory);
+      var matchesQuery = !activeQuery || row.textContent.toLowerCase().includes(activeQuery);
+      row.hidden = !(matchesCategory && matchesQuery);
+      if (!row.hidden) shown += 1;
+    });
+    var count = document.querySelector('#threadsCount');
+    if (count) count.textContent = 'Показано: ' + shown + ' из ' + loadedArticles.length;
+    var empty = document.querySelector('#threadsEmpty');
+    if (empty) empty.hidden = shown > 0;
+    if (!shown && loadedArticles.length) {
+      var note = list.querySelector('[data-filter-empty]');
+      if (!note) { note = document.createElement('li'); note.className = 'thread'; note.dataset.filterEmpty = 'true'; list.appendChild(note); }
+      note.hidden = false; note.textContent = 'В этой категории пока нет статей.';
+    } else { var note = list.querySelector('[data-filter-empty]'); if (note) note.hidden = true; }
   }
 
   function showProfile(username) {
