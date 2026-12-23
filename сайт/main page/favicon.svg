@@ -1,4 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#ffcd4d"/>
-  <path d="M18 18h28v9H35v21h-9V27H18z" fill="#151a28"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Фон -->
+  <rect width="400" height="400" fill="#f5e6d3"/>
+  
+  <!-- Основа пиццы (тесто) -->
+  <circle cx="200" cy="200" r="150" fill="#d4a574" stroke="#b8864a" stroke-width="3"/>
+  
+  <!-- Томатный соус -->
+  <circle cx="200" cy="200" r="135" fill="#c41e3a"/>
+  
+  <!-- Сыр -->
+  <circle cx="200" cy="200" r="125" fill="#f4e4bc"/>
+  
+  <!-- Пепперони -->
+  <circle cx="150" cy="150" r="20" fill="#b22222" stroke="#8b0000" stroke-width="1"/>
+  <circle cx="250" cy="170" r="20" fill="#b22222" stroke="#8b0000" stroke-width="1"/>
+  <circle cx="180" cy="240" r="20" fill="#b22222" stroke="#8b0000" stroke-width="1"/>
+  <circle cx="220" cy="130" r="20" fill="#b22222" stroke="#8b0000" stroke-width="1"/>
+  <circle cx="260" cy="250" r="20" fill="#b22222" stroke="#8b0000" stroke-width="1"/>
+  
+  <!-- Оливки -->
+  <circle cx="170" cy="180" r="12" fill="#2f4f4f"/>
+  <circle cx="170" cy="180" r="6" fill="#f4e4bc"/>
+  <circle cx="230" cy="200" r="12" fill="#2f4f4f"/>
+  <circle cx="230" cy="200" r="6" fill="#f4e4bc"/>
+  <circle cx="200" cy="170" r="12" fill="#2f4f4f"/>
+  <circle cx="200" cy="170" r="6" fill="#f4e4bc"/>
+  <circle cx="240" cy="220" r="12" fill="#2f4f4f"/>
+  <circle cx="240" cy="220" r="6" fill="#f4e4bc"/>
+  
+  <!-- Грибы -->
+  <ellipse cx="190" cy="210" rx="15" ry="10" fill="#d2b48c" stroke="#8b7355" stroke-width="1"/>
+  <ellipse cx="210" cy="250" rx="15" ry="10" fill="#d2b48c" stroke="#8b7355" stroke-width="1"/>
+  <ellipse cx="160" cy="220" rx="15" ry="10" fill="#d2b48c" stroke="#8b7355" stroke-width="1"/>
+  
+  <!-- Базилик -->
+  <ellipse cx="180" cy="190" rx="12" ry="8" fill="#228b22" transform="rotate(30 180 190)"/>
+  <ellipse cx="220" cy="230" rx="12" ry="8" fill="#228b22" transform="rotate(-45 220 230)"/>
+  <ellipse cx="200" cy="260" rx="12" ry="8" fill="#228b22" transform="rotate(60 200 260)"/>
 </svg>
