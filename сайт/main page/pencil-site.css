@@ -201,3 +201,31 @@ body.pencil {
   box-sizing: border-box;
 }
 .pencil .community__cover:has(> img)::before { display: none; }
+/* Полное отображение изображений сообществ */
+.pencil .community__cover {
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    aspect-ratio: auto !important;
+    display: block;
+    overflow: hidden;
+    line-height: 0;
+}
+
+.pencil .community__cover > img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0;
+    max-height: none !important;
+    max-width: 100%;
+    object-fit: unset !important;
+    object-position: center;
+    padding: 0;
+    margin: 0;
+}
+
+.pencil .community__cover:has(> img)::before {
+    display: none !important;
+}
