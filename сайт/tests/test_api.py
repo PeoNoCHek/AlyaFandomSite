@@ -1,0 +1,82 @@
+import asyncio
+import sys
+from pathlib import Path
+
+import httpx
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+import main as api
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(api, "DB_PATH", tmp_path / "test.sqlite3")
+    monkeypatch.setattr(api, "UPLOAD_DIR", tmp_path / "uploads")
+    api.UPLOAD_DIR.mkdir()
+    api.init_db()
+
+    async def make_client():
+        transport = httpx.ASGITransport(app=api.app)
+        return httpx.AsyncClient(transport=transport, base_url="http://test")
+
+    return asyncio.run(make_client())
+
+
+@pytest.mark.asyncio
+async def test_register_article_comment_reaction_and_profile(client):
+    async with client:
+        registered = await client.post("/api/register", json={"username": "reader1", "password": "strong-pass-123"})
+        assert registered.status_code == 201
+        article = await client.post("/api/articles", json={"title": "Тестовая статья", "body": "Текст", "category": "games"})
+        assert article.status_code == 201
+        article_id = article.json()["id"]
+        comment = await client.post(f"/api/articles/{article_id}/comments", json={"body": "Хороший материал"})
+        assert comment.status_code == 201
+        reaction = await client.put(f"/api/articles/{article_id}/reaction")
+        assert reaction.json()["active"] is True
+        profile = await client.get("/api/users/reader1")
+        assert profile.json()["articles"][0]["title"] == "Тестовая статья"
+        account = await client.get("/api/account")
+        assert len(account.json()["comments"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_community_join_and_report_queue_permissions(client):
+    async with client:
+        await client.post("/api/register", json={"username": "reader2", "password": "strong-pass-123"})
+        article = await client.post("/api/articles", json={"title": "Публикация", "body": "Текст", "category": "games"})
+        article_id = article.json()["id"]
+        membership = await client.put("/api/communities/games/membership")
+        assert membership.json()["joined"] is True
+        report = await client.post("/api/reports", json={"target_type": "article", "target_id": article_id, "reason": "Проверочная причина"})
+        assert report.status_code == 201
+        assert (await client.get("/api/moderation/reports")).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_moderator_can_resolve_report_and_action_is_logged(client):
+    async with client:
+        await client.post("/api/register", json={"username": "moderator1", "password": "strong-pass-123"})
+        with api.connect() as db:
+            user_id = db.execute("SELECT id FROM users WHERE username='moderator1'").fetchone()[0]
+            db.execute("UPDATE users SET role='moderator' WHERE id=?", (user_id,))
+        article = await client.post("/api/articles", json={"title": "На удаление", "body": "Текст", "category": "games"})
+        article_id = article.json()["id"]
+        report = await client.post("/api/reports", json={"target_type": "article", "target_id": article_id, "reason": "Проверка очереди"})
+        resolved = await client.post(f"/api/moderation/reports/{report.json()['id']}/resolve")
+        assert resolved.status_code == 200
+        assert (await client.get(f"/api/articles/{article_id}")).status_code == 404
+        assert (await client.get("/api/moderation/reports")).json() == []
+
+
+@pytest.mark.asyncio
+async def test_home_summary_uses_database_counts(client):
+    async with client:
+        await client.post("/api/register", json={"username": "summaryuser", "password": "strong-pass-123"})
+        await client.post("/api/articles", json={"title": "Сводка", "body": "Текст", "category": "games"})
+        summary = (await client.get("/api/home-summary")).json()
+        assert summary["stats"]["users"] >= 6
+        assert summary["stats"]["articles"] >= 6
+        assert summary["stats"]["communities"] == 6

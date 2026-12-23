@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+backend/data/*.sqlite3
+backend/uploads/*
+!backend/uploads/.gitkeep
+node_modules/
