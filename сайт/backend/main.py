@@ -302,6 +302,11 @@ def profile_page(username: str):
     return account_page()
 
 
+@app.get("/forums", response_class=HTMLResponse)
+def forums_page():
+    return (BASE_DIR.parent / "main page" / "forums.html").read_text(encoding="utf-8")
+
+
 @app.post("/api/register", status_code=201)
 def register(data: RegisterData, response: Response):
     with connect() as db:

@@ -168,6 +168,8 @@
   });
 
   categoryCards.forEach(function (card) {
+    var href = card.getAttribute('href') || '';
+    if (href && href.charAt(0) !== '#') return;
     card.addEventListener('click', function () {
       setCategory(card.dataset.filter || 'all');
     });

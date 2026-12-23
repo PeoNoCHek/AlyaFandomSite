@@ -91,3 +91,13 @@ async def test_article_can_have_multiple_categories_and_filter_matches_them(clie
         assert created.json()["category"] == "games,hardware"
         hardware = await client.get("/api/articles", params={"category": "hardware"})
         assert any(article["title"] == "Железо и игры" for article in hardware.json())
+
+
+@pytest.mark.asyncio
+async def test_forums_page_is_served(client):
+    async with client:
+        response = await client.get("/forums")
+        assert response.status_code == 200
+        assert "Форумы" in response.text
+        assert "forums.js" in response.text
+        assert "forums.css" in response.text

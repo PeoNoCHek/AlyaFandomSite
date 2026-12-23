@@ -236,7 +236,11 @@
       if (control.dataset.apiFilterBound) return;
       control.dataset.apiFilterBound = 'true';
       control.addEventListener('click', function (event) {
-        if (control.classList.contains('category')) event.preventDefault();
+        if (control.classList.contains('category')) {
+          var href = control.getAttribute('href') || '';
+          if (href && href.charAt(0) !== '#') return;
+          event.preventDefault();
+        }
         activeCategory = control.dataset.filter || 'all';
         document.querySelectorAll('.tabs .tab').forEach(function (tab) { var on = tab.dataset.filter === activeCategory; tab.classList.toggle('is-active', on); tab.setAttribute('aria-pressed', String(on)); });
         applyArticleFilters();
@@ -398,7 +402,16 @@
   request('/me').then(function (user) { currentUser = user.id ? user : null; updateAccountLinks(); }).catch(function () {});
   if (window.location.pathname === '/account') renderAccountPage();
   if (window.location.pathname.indexOf('/profile/') === 0) renderProfilePage(decodeURIComponent(window.location.pathname.slice('/profile/'.length)));
-  loadArticles();
-  loadCommunities();
-  loadHomeSummary();
+  window.PizzaTolkUI = {
+    showArticle: showArticle,
+    showProfile: showProfile,
+    showCommunity: showCommunity,
+    authForm: authForm,
+    getCurrentUser: function () { return currentUser; }
+  };
+  if (document.body.dataset.page !== 'forums') {
+    loadArticles();
+    loadCommunities();
+    loadHomeSummary();
+  }
 })();
