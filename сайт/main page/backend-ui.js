@@ -93,11 +93,14 @@
       data.articles.forEach(function (article) { html += '<article class="account-item"><b>' + safe(article.title) + '</b><p>' + safe(article.body.slice(0, 120)) + '</p><button data-edit="' + article.id + '">Редактировать</button> <button data-remove="' + article.id + '">Удалить</button></article>'; });
       html += '<h3>Мои комментарии</h3>';
       data.comments.forEach(function (comment) { html += '<p>В статье «' + safe(comment.title) + '»: ' + safe(comment.body.slice(0, 120)) + '</p>'; });
+      html += '<h3>Мои сообщества (' + data.communities.length + ')</h3>';
+      data.communities.forEach(function (community) { html += '<p><button type="button" data-community="' + safe(community.slug) + '">' + safe(community.name) + '</button></p>'; });
       html += '<button type="button" data-logout>Выйти</button></div>';
       dialog.innerHTML = html; dialog.showModal();
       dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
       dialog.querySelector('[data-create]').onclick = articleForm;
       dialog.querySelector('[data-logout]').onclick = function () { request('/logout', { method: 'POST' }).then(function () { currentUser = null; dialog.close(); window.location.reload(); }); };
+      dialog.querySelectorAll('[data-community]').forEach(function (button) { button.onclick = function () { showCommunity(button.dataset.community); }; });
       dialog.querySelectorAll('[data-edit]').forEach(function (button) { button.onclick = function () { editArticle(data.articles.find(function (a) { return String(a.id) === button.dataset.edit; })); }; });
       dialog.querySelectorAll('[data-remove]').forEach(function (button) { button.onclick = function () { if (confirm('Удалить статью?')) request('/articles/' + button.dataset.remove, { method: 'DELETE' }).then(showAccount).catch(function (error) { alert(error.message); }); }; });
     }).catch(function (error) { alert(error.message); });
@@ -177,6 +180,40 @@
     }).catch(function (error) { alert(error.message); });
   }
 
+  function loadCommunities() {
+    request('/communities').then(function (communities) {
+      var grid = document.querySelector('.communities__grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      communities.forEach(function (community) {
+        var card = document.createElement('article'); card.className = 'community';
+        card.innerHTML = '<div class="community__cover cover--' + safe(community.category) + '"><span class="community__emoji">' + safe(community.emoji) + '</span><span class="community__members">' + community.members + ' участников</span></div><div class="community__body"><h3 class="community__name"><a href="#community-' + encodeURIComponent(community.slug) + '" data-community="' + safe(community.slug) + '">' + safe(community.name) + '</a></h3><p class="community__desc">' + safe(community.description) + '</p><p class="community__meta">' + community.articles + ' статей</p><button class="btn btn--ghost btn--small btn--block" type="button" data-join="' + safe(community.slug) + '" aria-pressed="' + Boolean(community.joined) + '">' + (community.joined ? 'Вы участник · выйти' : 'Вступить') + '</button></div>';
+        grid.appendChild(card);
+        card.querySelector('[data-community]').onclick = function (event) { event.preventDefault(); showCommunity(community.slug); };
+        card.querySelector('[data-join]').onclick = function () {
+          if (!currentUser) return authForm('login');
+          request('/communities/' + encodeURIComponent(community.slug) + '/membership', { method: 'PUT' }).then(function () { loadCommunities(); }).catch(function (error) { alert(error.message); });
+        };
+      });
+    }).catch(function (error) { console.warn('Не удалось загрузить сообщества:', error.message); });
+  }
+
+  function showCommunity(slug) {
+    request('/communities/' + encodeURIComponent(slug)).then(function (data) {
+      var c = data.community;
+      var html = '<div class="backend-form"><button class="dialog-close">×</button><h2>' + safe(c.emoji) + ' ' + safe(c.name) + '</h2><p>' + safe(c.description) + '</p><p>Участников: ' + c.members + '</p><button type="button" data-membership>' + (c.joined ? 'Выйти из сообщества' : 'Вступить') + '</button><h3>Статьи сообщества</h3>';
+      if (!data.articles.length) html += '<p>Пока нет статей. Создайте первую публикацию в этом разделе.</p>';
+      data.articles.forEach(function (article) { html += '<p><button type="button" data-open="' + article.id + '">' + safe(article.title) + '</button> · ' + safe(article.author) + '</p>'; });
+      html += '</div>'; dialog.innerHTML = html; dialog.showModal();
+      dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
+      dialog.querySelector('[data-membership]').onclick = function () {
+        if (!currentUser) return authForm('login');
+        request('/communities/' + encodeURIComponent(slug) + '/membership', { method: 'PUT' }).then(function () { showCommunity(slug); loadCommunities(); }).catch(function (error) { alert(error.message); });
+      };
+      dialog.querySelectorAll('[data-open]').forEach(function (button) { button.onclick = function () { showArticle(button.dataset.open); }; });
+    }).catch(function (error) { alert(error.message); });
+  }
+
   function showArticle(id) {
     Promise.all([request('/articles/' + id), request('/articles/' + id + '/comments')]).then(function (result) {
       var article = result[0], comments = result[1];
@@ -194,4 +231,5 @@
   document.head.appendChild(style);
   request('/me').then(function (user) { currentUser = user.id ? user : null; updateAccountLinks(); }).catch(function () {});
   loadArticles();
+  loadCommunities();
 })();

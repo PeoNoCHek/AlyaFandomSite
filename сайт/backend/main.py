@@ -69,7 +69,27 @@ def init_db():
             article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
             kind TEXT NOT NULL, PRIMARY KEY(user_id, article_id)
         );
+        CREATE TABLE IF NOT EXISTS communities (
+            id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+            description TEXT NOT NULL, category TEXT NOT NULL, emoji TEXT NOT NULL DEFAULT '💬',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS community_members (
+            community_id INTEGER NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(community_id, user_id)
+        );
         """)
+        seeds = [
+            ("games", "Игровая база", "Прохождения, билды, новости и трейлеры. Всё об играх.", "games", "🎮"),
+            ("software", "Софт и код", "Программы, Linux, скрипты и ответы на вопросы по коду.", "software", "💻"),
+            ("hardware", "Железный цех", "Сборки, апгрейды, разгон и диагностика компьютеров.", "hardware", "🧰"),
+            ("mobile", "Мобильная планета", "Android, iOS, прошивки и смартфоны.", "mobile", "📱"),
+            ("cinema", "Кино и сериалы", "Премьеры, финалы и теории с аккуратными спойлерами.", "cinema", "🎬"),
+            ("server", "Домашний сервер", "Homelab, NAS, роутеры и умный дом.", "tech", "🖥️"),
+        ]
+        db.executemany("INSERT OR IGNORE INTO communities(slug,name,description,category,emoji) VALUES(?,?,?,?,?)", seeds)
         admin_name = os.getenv("ADMIN_USERNAME")
         admin_password = os.getenv("ADMIN_PASSWORD")
         if admin_name and admin_password and not db.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
@@ -208,7 +228,51 @@ def account(request: Request):
     with connect() as db:
         posts = db.execute("SELECT id,title,body,category,created_at FROM articles WHERE author_id=? ORDER BY id DESC", (user["id"],)).fetchall()
         comments = db.execute("SELECT c.id,c.body,c.article_id,c.created_at,a.title FROM comments c JOIN articles a ON a.id=c.article_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 50", (user["id"],)).fetchall()
-    return {"user": user, "articles": [dict(row) for row in posts], "comments": [dict(row) for row in comments]}
+        communities = db.execute("SELECT c.slug,c.name,c.description FROM communities c JOIN community_members m ON m.community_id=c.id WHERE m.user_id=? ORDER BY c.name", (user["id"],)).fetchall()
+    return {"user": user, "articles": [dict(row) for row in posts], "comments": [dict(row) for row in comments], "communities": [dict(row) for row in communities]}
+
+
+@app.get("/api/communities")
+def list_communities(request: Request):
+    user = current_user(request)
+    with connect() as db:
+        rows = db.execute("""SELECT c.slug,c.name,c.description,c.category,c.emoji,
+            COUNT(DISTINCT m.user_id) AS members,
+            COUNT(DISTINCT a.id) AS articles,
+            MAX(CASE WHEN m.user_id=? THEN 1 ELSE 0 END) AS joined
+            FROM communities c LEFT JOIN community_members m ON m.community_id=c.id
+            LEFT JOIN articles a ON a.category=c.category
+            GROUP BY c.id ORDER BY c.name""", (user["id"] if user else -1,)).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.get("/api/communities/{slug}")
+def community_detail(slug: str, request: Request):
+    user = current_user(request)
+    with connect() as db:
+        row = db.execute("SELECT c.*, (SELECT COUNT(*) FROM community_members m WHERE m.community_id=c.id) AS members, EXISTS(SELECT 1 FROM community_members m WHERE m.community_id=c.id AND m.user_id=?) AS joined FROM communities c WHERE c.slug=?", (user["id"] if user else -1, slug)).fetchone()
+        if not row:
+            raise HTTPException(404, "Сообщество не найдено")
+        posts = db.execute("SELECT a.id,a.title,a.body,a.created_at,u.username AS author FROM articles a JOIN users u ON u.id=a.author_id WHERE a.category=? ORDER BY a.id DESC LIMIT 30", (row["category"],)).fetchall()
+    return {"community": dict(row), "articles": [dict(item) for item in posts]}
+
+
+@app.put("/api/communities/{slug}/membership")
+def toggle_community_membership(slug: str, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        community = db.execute("SELECT id FROM communities WHERE slug=?", (slug,)).fetchone()
+        if not community:
+            raise HTTPException(404, "Сообщество не найдено")
+        existing = db.execute("SELECT 1 FROM community_members WHERE community_id=? AND user_id=?", (community["id"], user["id"])).fetchone()
+        if existing:
+            db.execute("DELETE FROM community_members WHERE community_id=? AND user_id=?", (community["id"], user["id"]))
+            joined = False
+        else:
+            db.execute("INSERT INTO community_members(community_id,user_id) VALUES(?,?)", (community["id"], user["id"]))
+            joined = True
+        count = db.execute("SELECT COUNT(*) FROM community_members WHERE community_id=?", (community["id"],)).fetchone()[0]
+    return {"joined": joined, "members": count}
 
 
 @app.get("/api/articles")
