@@ -4,6 +4,7 @@ import secrets
 import sqlite3
 import os
 import time
+import shutil
 from pathlib import Path
 from typing import Optional
 
@@ -112,6 +113,54 @@ def init_db():
             ("server", "Домашний сервер", "Homelab, NAS, роутеры и умный дом.", "tech", "🖥️"),
         ]
         db.executemany("INSERT OR IGNORE INTO communities(slug,name,description,category,emoji) VALUES(?,?,?,?,?)", seeds)
+        demo_users = ["Mira", "Rin", "Aster", "Kira", "Nika"]
+        avatar_source = BASE_DIR.parent / "avatars"
+        avatar_files = sorted(avatar_source.glob("*.jpe")) if avatar_source.exists() else []
+        for index, username in enumerate(demo_users):
+            row = db.execute("SELECT id,avatar_url FROM users WHERE username=?", (username,)).fetchone()
+            if row is None:
+                avatar_url = None
+                if avatar_files:
+                    source = avatar_files[index % len(avatar_files)]
+                    target_name = "demo-" + str(index + 1) + ".jpg"
+                    shutil.copy2(source, UPLOAD_DIR / target_name)
+                    avatar_url = "/uploads/" + target_name
+                cursor = db.execute("INSERT INTO users(username,password_hash,avatar_url) VALUES(?,?,?)", (username, password_hash(secrets.token_urlsafe(24)), avatar_url))
+                user_id = cursor.lastrowid
+            else:
+                user_id = row["id"]
+                avatar_url = row["avatar_url"]
+                target_name = "demo-" + str(index + 1) + ".jpg"
+                if not avatar_url and avatar_files:
+                    shutil.copy2(avatar_files[index % len(avatar_files)], UPLOAD_DIR / target_name)
+                    db.execute("UPDATE users SET avatar_url=? WHERE id=?", ("/uploads/" + target_name, user_id))
+            db.execute("INSERT OR IGNORE INTO community_members(community_id,user_id) SELECT id,? FROM communities WHERE slug=?", (user_id, ("games", "software", "hardware", "mobile", "cinema")[index]))
+        sample_articles = [
+            ("Как выбрать игру на длинные выходные", "Собрала список игр, в которые удобно погружаться небольшими сессиями. Делитесь своими находками и впечатлениями.", "games", "Mira"),
+            ("Настраиваю домашний сервер: заметки новичка", "Начала с резервных копий и общего хранилища. Рассказываю, что получилось и какие ошибки встретились.", "tech", "Aster"),
+            ("Тихая сборка компьютера для работы", "Поделитесь советами по вентиляторам, корпусам и настройке кривых охлаждения.", "hardware", "Kira"),
+            ("Полезные небольшие программы на каждый день", "Собрала несколько инструментов, которые экономят время в повседневных задачах.", "software", "Rin"),
+            ("Что посмотреть вечером без спойлеров", "Ищу хорошие мини-сериалы и фильмы. Напишите пару слов о настроении и жанре.", "cinema", "Nika"),
+        ]
+        article_ids = {}
+        for title, body, category, author in sample_articles:
+            row = db.execute("SELECT id FROM articles WHERE title=?", (title,)).fetchone()
+            if row:
+                article_ids[title] = row["id"]
+            else:
+                author_id = db.execute("SELECT id FROM users WHERE username=?", (author,)).fetchone()["id"]
+                cursor = db.execute("INSERT INTO articles(title,body,category,author_id) VALUES(?,?,?,?)", (title, body, category, author_id))
+                article_ids[title] = cursor.lastrowid
+        sample_comments = [
+            ("Как выбрать игру на длинные выходные", "Спасибо за подборку! Добавлю сюда пару кооперативных игр, которые хорошо заходят короткими вечерами.", "Rin"),
+            ("Настраиваю домашний сервер: заметки новичка", "Для начала советую проверить восстановление резервной копии — это помогло мне раньше заметить проблему с диском.", "Kira"),
+            ("Тихая сборка компьютера для работы", "У меня помогло ограничение максимальных оборотов после настройки температуры.", "Mira"),
+            ("Полезные небольшие программы на каждый день", "Добавлю ещё один инструмент для заметок, пользуюсь им уже несколько месяцев.", "Nika"),
+        ]
+        for title, body, author in sample_comments:
+            article_id = article_ids[title]
+            author_id = db.execute("SELECT id FROM users WHERE username=?", (author,)).fetchone()["id"]
+            db.execute("INSERT INTO comments(article_id,user_id,body) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM comments WHERE article_id=? AND user_id=? AND body=?)", (article_id, author_id, body, article_id, author_id, body))
         admin_name = os.getenv("ADMIN_USERNAME")
         admin_password = os.getenv("ADMIN_PASSWORD")
         if admin_name and admin_password and not db.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():

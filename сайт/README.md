@@ -1,18 +1,16 @@
-# AlyaFandomSite
-
-Небольшой форум на HTML, CSS и JavaScript с API на Python, FastAPI и SQLite.
-
-## Запуск
-
 Нужен Python 3.12 или новее.
 
-```powershell
-cd сайт
-python -m pip install -r backend/requirements.txt
-python -m uvicorn main:app --app-dir backend --reload
-```
+## КАК ЗАПУСТИТЬ СЕРВЕР:
 
-Откройте <http://127.0.0.1:8000>. Не запускайте `index.html` двойным щелчком: API и cookies работают через сервер.
+1) открываем папку сайт, открываем терминал в этой папке, пишем:
+python -m pip install -r backend/requirements.txt
+
+python -m uvicorn main:app --app-dir backend --reload
+
+(должно вывести строчку INFO: Application startup complete, если так, то сервер запущен.)
+
+Откройте http://127.0.0.1:8000 (скопировать и вставить в браузер)
+
 
 ## Первый администратор
 

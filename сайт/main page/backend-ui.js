@@ -223,7 +223,7 @@
   }
 
   function loadCommunities() {
-    var pictures = { server: 'домашний сервер.jpe', hardware: 'железный цех.jpe', cinema: 'кино и сериалы.jpe', mobile: 'мобильная база.jpe', software: 'софт и код.jpe' };
+    var pictures = { server: 'домашний сервер.jpe', hardware: 'железный цех.jpe', games: 'Игровая база.jpe', cinema: 'кино и сериалы.jpe', mobile: 'мобильная база.jpe', software: 'софт и код.jpe' };
     request('/communities').then(function (communities) {
       var grid = document.querySelector('.communities__grid');
       if (!grid) return;
