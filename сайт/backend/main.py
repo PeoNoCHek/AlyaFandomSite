@@ -7,14 +7,19 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "forum.sqlite3"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
+IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}
 
 app = FastAPI(title="AlyaFandomSite API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:8000", "http://localhost:8000"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
@@ -48,7 +53,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user',
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            avatar_url TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
         CREATE TABLE IF NOT EXISTS sessions (
             token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -57,7 +62,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS articles (
             id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL,
             category TEXT NOT NULL DEFAULT 'all', author_id INTEGER NOT NULL REFERENCES users(id),
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            image_url TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
         CREATE TABLE IF NOT EXISTS comments (
             id INTEGER PRIMARY KEY, article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
@@ -80,7 +85,24 @@ def init_db():
             joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(community_id, user_id)
         );
+        CREATE TABLE IF NOT EXISTS reports (
+            id INTEGER PRIMARY KEY, reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            target_type TEXT NOT NULL, target_id INTEGER NOT NULL, reason TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open', reviewed_by INTEGER REFERENCES users(id),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reviewed_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS moderation_log (
+            id INTEGER PRIMARY KEY, staff_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+            action TEXT NOT NULL, target_type TEXT NOT NULL, target_id INTEGER,
+            details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         """)
+        user_columns = {row["name"] for row in db.execute("PRAGMA table_info(users)")}
+        if "avatar_url" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN avatar_url TEXT")
+        article_columns = {row["name"] for row in db.execute("PRAGMA table_info(articles)")}
+        if "image_url" not in article_columns:
+            db.execute("ALTER TABLE articles ADD COLUMN image_url TEXT")
         seeds = [
             ("games", "Игровая база", "Прохождения, билды, новости и трейлеры. Всё об играх.", "games", "🎮"),
             ("software", "Софт и код", "Программы, Linux, скрипты и ответы на вопросы по коду.", "software", "💻"),
@@ -130,6 +152,12 @@ class RoleData(BaseModel):
     role: str = Field(pattern=r"^(user|moderator|admin)$")
 
 
+class ReportData(BaseModel):
+    target_type: str = Field(pattern=r"^(article|comment)$")
+    target_id: int = Field(gt=0)
+    reason: str = Field(min_length=5, max_length=1000)
+
+
 def password_hash(password: str) -> str:
     # PBKDF2 включён в Python, поэтому для простого учебного запуска не нужна библиотека.
     salt = secrets.token_hex(16)
@@ -167,9 +195,37 @@ def require_staff(request: Request, admin_only: bool = False):
     return user
 
 
+async def save_image(file: UploadFile) -> str:
+    extension = IMAGE_TYPES.get(file.content_type or "")
+    if not extension:
+        raise HTTPException(415, "Поддерживаются JPEG, PNG, WebP и GIF")
+    content = await file.read(MAX_IMAGE_SIZE + 1)
+    if len(content) > MAX_IMAGE_SIZE:
+        raise HTTPException(413, "Изображение должно быть не больше 5 МБ")
+    signatures = {".jpg": (b"\xff\xd8\xff",), ".png": (b"\x89PNG\r\n\x1a\n",), ".gif": (b"GIF87a", b"GIF89a"), ".webp": (b"RIFF",)}
+    if not any(content.startswith(signature) for signature in signatures[extension]):
+        raise HTTPException(415, "Содержимое файла не похоже на изображение выбранного типа")
+    if extension == ".webp" and content[8:12] != b"WEBP":
+        raise HTTPException(415, "Некорректный файл WebP")
+    filename = secrets.token_hex(16) + extension
+    (UPLOAD_DIR / filename).write_bytes(content)
+    return "/uploads/" + filename
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/account", response_class=HTMLResponse)
+def account_page():
+    page = (BASE_DIR.parent / "main page" / "index.html").read_text(encoding="utf-8")
+    return page.replace("</head>", '<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/PSt.css"><link rel="stylesheet" href="/pencil-site.css"></head>')
+
+
+@app.get("/profile/{username}", response_class=HTMLResponse)
+def profile_page(username: str):
+    return account_page()
 
 
 @app.post("/api/register", status_code=201)
@@ -215,7 +271,7 @@ def me(request: Request):
 @app.get("/api/users/{username}")
 def public_profile(username: str):
     with connect() as db:
-        user = db.execute("SELECT id,username,role,created_at FROM users WHERE username=?", (username,)).fetchone()
+        user = db.execute("SELECT id,username,role,avatar_url,created_at FROM users WHERE username=?", (username,)).fetchone()
         if not user:
             raise HTTPException(404, "Пользователь не найден")
         posts = db.execute("SELECT id,title,category,created_at,(SELECT COUNT(*) FROM comments WHERE article_id=articles.id) AS comments FROM articles WHERE author_id=? ORDER BY id DESC", (user["id"],)).fetchall()
@@ -230,6 +286,36 @@ def account(request: Request):
         comments = db.execute("SELECT c.id,c.body,c.article_id,c.created_at,a.title FROM comments c JOIN articles a ON a.id=c.article_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 50", (user["id"],)).fetchall()
         communities = db.execute("SELECT c.slug,c.name,c.description FROM communities c JOIN community_members m ON m.community_id=c.id WHERE m.user_id=? ORDER BY c.name", (user["id"],)).fetchall()
     return {"user": user, "articles": [dict(row) for row in posts], "comments": [dict(row) for row in comments], "communities": [dict(row) for row in communities]}
+
+
+@app.post("/api/me/avatar")
+async def upload_avatar(request: Request, image: UploadFile = File(...)):
+    user = require_user(request)
+    image_url = await save_image(image)
+    with connect() as db:
+        old = db.execute("SELECT avatar_url FROM users WHERE id=?", (user["id"],)).fetchone()["avatar_url"]
+        db.execute("UPDATE users SET avatar_url=? WHERE id=?", (image_url, user["id"]))
+    if old:
+        (UPLOAD_DIR / Path(old).name).unlink(missing_ok=True)
+    return {"avatar_url": image_url}
+
+
+@app.post("/api/articles/{article_id}/image")
+async def upload_article_image(article_id: int, request: Request, image: UploadFile = File(...)):
+    user = require_user(request)
+    with connect() as db:
+        row = db.execute("SELECT author_id,image_url FROM articles WHERE id=?", (article_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Статья не найдена")
+        if row["author_id"] != user["id"] and user["role"] not in ("admin", "moderator"):
+            raise HTTPException(403, "Недостаточно прав")
+        old = row["image_url"]
+    image_url = await save_image(image)
+    with connect() as db:
+        db.execute("UPDATE articles SET image_url=? WHERE id=?", (image_url, article_id))
+    if old:
+        (UPLOAD_DIR / Path(old).name).unlink(missing_ok=True)
+    return {"image_url": image_url}
 
 
 @app.get("/api/communities")
@@ -279,7 +365,7 @@ def toggle_community_membership(slug: str, request: Request):
 def list_articles(q: str = "", category: str = "all", limit: int = 100, offset: int = 0):
     limit = max(1, min(limit, 100))
     with connect() as db:
-        rows = db.execute("""SELECT a.id, a.title, a.body, a.category, a.created_at, u.username AS author,
+        rows = db.execute("""SELECT a.id, a.title, a.body, a.category, a.image_url, a.created_at, u.username AS author, u.avatar_url,
           (SELECT COUNT(*) FROM comments c WHERE c.article_id=a.id) AS comments,
           (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id) AS reactions
           FROM articles a JOIN users u ON u.id=a.author_id
@@ -292,7 +378,7 @@ def list_articles(q: str = "", category: str = "all", limit: int = 100, offset: 
 @app.get("/api/articles/{article_id}")
 def get_article(article_id: int):
     with connect() as db:
-        row = db.execute("SELECT a.*, u.username AS author FROM articles a JOIN users u ON u.id=a.author_id WHERE a.id=?", (article_id,)).fetchone()
+        row = db.execute("SELECT a.*, u.username AS author, u.avatar_url FROM articles a JOIN users u ON u.id=a.author_id WHERE a.id=?", (article_id,)).fetchone()
     if not row:
         raise HTTPException(404, "Статья не найдена")
     return dict(row)
@@ -385,11 +471,78 @@ def admin_overview(request: Request):
 
 @app.delete("/api/moderation/comments/{comment_id}", status_code=204)
 def moderate_comment(comment_id: int, request: Request):
-    require_staff(request)
+    staff = require_staff(request)
     with connect() as db:
         if not db.execute("SELECT id FROM comments WHERE id=?", (comment_id,)).fetchone():
             raise HTTPException(404, "Комментарий не найден")
         db.execute("DELETE FROM comments WHERE id=?", (comment_id,))
+        db.execute("INSERT INTO moderation_log(staff_id,action,target_type,target_id) VALUES(?,?,?,?)", (staff["id"], "delete", "comment", comment_id))
+
+
+@app.post("/api/reports", status_code=201)
+def create_report(data: ReportData, request: Request):
+    user = require_user(request)
+    table = "articles" if data.target_type == "article" else "comments"
+    with connect() as db:
+        if not db.execute(f"SELECT id FROM {table} WHERE id=?", (data.target_id,)).fetchone():
+            raise HTTPException(404, "Материал не найден")
+        duplicate = db.execute("SELECT id FROM reports WHERE reporter_id=? AND target_type=? AND target_id=? AND status='open'", (user["id"], data.target_type, data.target_id)).fetchone()
+        if duplicate:
+            raise HTTPException(409, "Вы уже отправили жалобу на этот материал")
+        cursor = db.execute("INSERT INTO reports(reporter_id,target_type,target_id,reason) VALUES(?,?,?,?)", (user["id"], data.target_type, data.target_id, data.reason))
+    return {"id": cursor.lastrowid, "status": "open"}
+
+
+@app.get("/api/moderation/reports")
+def list_reports(request: Request, status: str = "open"):
+    require_staff(request)
+    with connect() as db:
+        rows = db.execute("SELECT r.*,u.username AS reporter FROM reports r JOIN users u ON u.id=r.reporter_id WHERE r.status=? ORDER BY r.id DESC", (status,)).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/moderation/reports/{report_id}/resolve")
+def resolve_report(report_id: int, request: Request):
+    staff = require_staff(request)
+    with connect() as db:
+        report = db.execute("SELECT * FROM reports WHERE id=? AND status='open'", (report_id,)).fetchone()
+        if not report:
+            raise HTTPException(404, "Открытая жалоба не найдена")
+        if report["target_type"] == "article":
+            db.execute("DELETE FROM articles WHERE id=?", (report["target_id"],))
+        else:
+            db.execute("DELETE FROM comments WHERE id=?", (report["target_id"],))
+        db.execute("UPDATE reports SET status='resolved',reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=?", (staff["id"], report_id))
+        db.execute("INSERT INTO moderation_log(staff_id,action,target_type,target_id,details) VALUES(?,?,?,?,?)", (staff["id"], "resolve_report", report["target_type"], report["target_id"], report["reason"]))
+    return {"ok": True}
+
+
+@app.post("/api/moderation/reports/{report_id}/dismiss")
+def dismiss_report(report_id: int, request: Request):
+    staff = require_staff(request)
+    with connect() as db:
+        changed = db.execute("UPDATE reports SET status='dismissed',reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='open'", (staff["id"], report_id)).rowcount
+        if not changed:
+            raise HTTPException(404, "Открытая жалоба не найдена")
+        db.execute("INSERT INTO moderation_log(staff_id,action,target_type,target_id) SELECT ?, 'dismiss_report', target_type, target_id FROM reports WHERE id=?", (staff["id"], report_id))
+    return {"ok": True}
+
+
+@app.delete("/api/moderation/articles/{article_id}", status_code=204)
+def moderate_article(article_id: int, request: Request):
+    staff = require_staff(request)
+    with connect() as db:
+        if not db.execute("SELECT id FROM articles WHERE id=?", (article_id,)).fetchone():
+            raise HTTPException(404, "Статья не найдена")
+        db.execute("DELETE FROM articles WHERE id=?", (article_id,))
+        db.execute("INSERT INTO moderation_log(staff_id,action,target_type,target_id) VALUES(?,?,?,?)", (staff["id"], "delete", "article", article_id))
+
+
+@app.get("/api/admin/log")
+def moderation_log(request: Request):
+    require_staff(request, admin_only=True)
+    with connect() as db:
+        return [dict(row) for row in db.execute("SELECT l.*,u.username AS staff_username FROM moderation_log l LEFT JOIN users u ON u.id=l.staff_id ORDER BY l.id DESC LIMIT 200")]
 
 
 @app.patch("/api/admin/users/{user_id}/role")
@@ -416,4 +569,5 @@ def remove_user(user_id: int, request: Request):
 
 
 # Главная и её стили отдаются тем же сервером: сайт достаточно открыть по адресу localhost:8000.
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 app.mount("/", StaticFiles(directory=BASE_DIR.parent / "main page", html=True), name="site")

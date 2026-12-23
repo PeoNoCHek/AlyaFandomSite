@@ -54,7 +54,7 @@
       if (!currentUser) return;
       if (link.textContent.toLowerCase().includes('аккаунт')) {
         link.textContent = 'Личный кабинет';
-        link.onclick = function (event) { event.preventDefault(); showAccount(); };
+        link.href = '/account';
       }
     });
     if (currentUser && currentUser.role !== 'user') {
@@ -88,8 +88,9 @@
   }
 
   function showAccount() {
+    if (window.location.pathname === '/account') return renderAccountPage();
     request('/account').then(function (data) {
-      var html = '<div class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button><h2>Личный кабинет</h2><p>Вы вошли как <b>' + safe(data.user.username) + '</b> · роль: ' + safe(data.user.role) + '</p><button type="button" data-create>Написать статью</button><h3>Мои статьи (' + data.articles.length + ')</h3>';
+      var html = '<div class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button><h2>Личный кабинет</h2>' + (data.user.avatar_url ? '<img class="user-avatar" src="' + safe(data.user.avatar_url) + '" alt="Аватар ' + safe(data.user.username) + '">' : '') + '<p>Вы вошли как <b>' + safe(data.user.username) + '</b> · роль: ' + safe(data.user.role) + '</p><form data-avatar><label>Аватар (JPEG, PNG, WebP или GIF, до 5 МБ)<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" required></label><button>Загрузить аватар</button><p data-message></p></form><button type="button" data-create>Написать статью</button><h3>Мои статьи (' + data.articles.length + ')</h3>';
       data.articles.forEach(function (article) { html += '<article class="account-item"><b>' + safe(article.title) + '</b><p>' + safe(article.body.slice(0, 120)) + '</p><button data-edit="' + article.id + '">Редактировать</button> <button data-remove="' + article.id + '">Удалить</button></article>'; });
       html += '<h3>Мои комментарии</h3>';
       data.comments.forEach(function (comment) { html += '<p>В статье «' + safe(comment.title) + '»: ' + safe(comment.body.slice(0, 120)) + '</p>'; });
@@ -99,11 +100,27 @@
       dialog.innerHTML = html; dialog.showModal();
       dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
       dialog.querySelector('[data-create]').onclick = articleForm;
+      dialog.querySelector('[data-avatar]').onsubmit = function (event) { event.preventDefault(); uploadFile('/me/avatar', event.currentTarget.image.files[0]).then(showAccount).catch(function (error) { showError(event.currentTarget, error); }); };
       dialog.querySelector('[data-logout]').onclick = function () { request('/logout', { method: 'POST' }).then(function () { currentUser = null; dialog.close(); window.location.reload(); }); };
       dialog.querySelectorAll('[data-community]').forEach(function (button) { button.onclick = function () { showCommunity(button.dataset.community); }; });
       dialog.querySelectorAll('[data-edit]').forEach(function (button) { button.onclick = function () { editArticle(data.articles.find(function (a) { return String(a.id) === button.dataset.edit; })); }; });
       dialog.querySelectorAll('[data-remove]').forEach(function (button) { button.onclick = function () { if (confirm('Удалить статью?')) request('/articles/' + button.dataset.remove, { method: 'DELETE' }).then(showAccount).catch(function (error) { alert(error.message); }); }; });
     }).catch(function (error) { alert(error.message); });
+  }
+
+  function renderAccountPage() {
+    document.querySelectorAll('main > section, main > .container, main > div').forEach(function (node) { node.hidden = true; });
+    var host = document.createElement('main'); host.className = 'container account-page'; host.innerHTML = '<p>Загружаю кабинет…</p>'; document.body.insertBefore(host, document.querySelector('.site-footer'));
+    request('/account').then(function (data) {
+      var html = '<section class="panel"><h1>Личный кабинет</h1>' + (data.user.avatar_url ? '<img class="user-avatar" src="' + safe(data.user.avatar_url) + '" alt="Аватар">' : '') + '<p>Вы вошли как <b>' + safe(data.user.username) + '</b> · ' + safe(data.user.role) + '</p><button data-new>Написать статью</button> <button data-logout>Выйти</button><h2>Мои статьи</h2>';
+      data.articles.forEach(function (article) { html += '<article><h3>' + safe(article.title) + '</h3><p>' + safe(article.body.slice(0, 180)) + '</p><button data-edit="' + article.id + '">Изменить</button> <button data-delete="' + article.id + '">Удалить</button></article>'; });
+      html += '<h2>Мои сообщества</h2>'; data.communities.forEach(function (community) { html += '<p>' + safe(community.name) + '</p>'; });
+      html += '<h2>Комментарии</h2>'; data.comments.forEach(function (comment) { html += '<p>«' + safe(comment.title) + '»: ' + safe(comment.body) + '</p>'; }); html += '</section>'; host.innerHTML = html;
+      host.querySelector('[data-new]').onclick = articleForm;
+      host.querySelector('[data-logout]').onclick = function () { request('/logout', { method: 'POST' }).then(function () { window.location.href = '/'; }); };
+      host.querySelectorAll('[data-edit]').forEach(function (button) { button.onclick = function () { editArticle(data.articles.find(function (a) { return String(a.id) === button.dataset.edit; })); }; });
+      host.querySelectorAll('[data-delete]').forEach(function (button) { button.onclick = function () { request('/articles/' + button.dataset.delete, { method: 'DELETE' }).then(renderAccountPage).catch(function (error) { alert(error.message); }); }; });
+    }).catch(function () { host.innerHTML = '<section class="panel"><h1>Войдите в аккаунт</h1><button data-login>Войти</button></section>'; host.querySelector('[data-login]').onclick = function () { authForm('login'); }; });
   }
 
   function editArticle(article) {
@@ -114,8 +131,13 @@
   }
 
   function showStaffPanel() {
-    request('/admin/overview').then(function (data) {
+    Promise.all([request('/admin/overview'), request('/moderation/reports')]).then(function (result) {
+      var data = result[0], reports = result[1];
       var html = '<div class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button><h2>' + (currentUser.role === 'admin' ? 'Панель администратора' : 'Панель модератора') + '</h2><p>Пользователей: ' + data.users + ' · Статей: ' + data.articles + ' · Комментариев: ' + data.comments + '</p><h3>Последние комментарии</h3>';
+      html += '<h3>Жалобы (' + reports.length + ')</h3>';
+      reports.forEach(function (report) { html += '<p>' + safe(report.reporter) + ' · ' + safe(report.target_type) + ' #' + report.target_id + ': ' + safe(report.reason) + ' <button data-resolve="' + report.id + '">Удалить материал</button> <button data-dismiss="' + report.id + '">Отклонить</button></p>'; });
+      html += '<h3>Статьи</h3>';
+      data.recent_articles.forEach(function (article) { html += '<p>' + safe(article.title) + ' — ' + safe(article.author) + ' <button data-remove-article="' + article.id + '">Удалить</button></p>'; });
       data.recent_comments.forEach(function (comment) {
         html += '<p><b>' + safe(comment.author) + '</b>: ' + safe(comment.body.slice(0, 180)) + ' <button type="button" data-delete-comment="' + comment.id + '">Удалить</button></p>';
       });
@@ -128,9 +150,13 @@
       html += '</div>';
       dialog.innerHTML = html; dialog.showModal();
       dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
+      dialog.querySelectorAll('[data-resolve]').forEach(function (button) { button.onclick = function () { request('/moderation/reports/' + button.dataset.resolve + '/resolve', { method: 'POST' }).then(showStaffPanel).catch(function (error) { alert(error.message); }); }; });
+      dialog.querySelectorAll('[data-dismiss]').forEach(function (button) { button.onclick = function () { request('/moderation/reports/' + button.dataset.dismiss + '/dismiss', { method: 'POST' }).then(showStaffPanel).catch(function (error) { alert(error.message); }); }; });
+      dialog.querySelectorAll('[data-remove-article]').forEach(function (button) { button.onclick = function () { if (confirm('Удалить статью?')) request('/moderation/articles/' + button.dataset.removeArticle, { method: 'DELETE' }).then(showStaffPanel).catch(function (error) { alert(error.message); }); }; });
       dialog.querySelectorAll('[data-role-user]').forEach(function (select) { select.value = data.users_list.find(function (user) { return String(user.id) === select.dataset.roleUser; }).role; });
       dialog.querySelectorAll('[data-delete-comment]').forEach(function (button) { button.onclick = function () { request('/moderation/comments/' + button.dataset.deleteComment, { method: 'DELETE' }).then(showStaffPanel).catch(function (error) { alert(error.message); }); }; });
       dialog.querySelectorAll('[data-save-role]').forEach(function (button) { button.onclick = function () { var select = dialog.querySelector('[data-role-user="' + button.dataset.saveRole + '"]'); request('/admin/users/' + button.dataset.saveRole + '/role', { method: 'PATCH', body: JSON.stringify({ role: select.value }) }).then(showStaffPanel).catch(function (error) { alert(error.message); }); }; });
+      if (currentUser.role === 'admin') { var log = document.createElement('button'); log.textContent = 'Журнал действий'; log.onclick = function () { request('/admin/log').then(function (items) { dialog.innerHTML = '<div class="backend-form"><button class="dialog-close">×</button><h2>Журнал действий</h2>' + items.map(function (item) { return '<p>' + safe(item.created_at) + ' · ' + safe(item.staff_username || 'удалённый сотрудник') + ' · ' + safe(item.action) + ' ' + safe(item.target_type) + ' #' + item.target_id + '</p>'; }).join('') + '</div>'; dialog.showModal(); dialog.querySelector('.dialog-close').onclick = showStaffPanel; }); }; dialog.querySelector('.backend-form').appendChild(log); }
     }).catch(function (error) { alert(error.message); });
   }
 
@@ -138,14 +164,20 @@
     dialog.innerHTML = '<form method="dialog" class="backend-form"><button class="dialog-close" aria-label="Закрыть">×</button><h2>Новая статья</h2>' +
       '<label>Заголовок<input name="title" required minlength="3" maxlength="180"></label>' +
       '<label>Раздел<select name="category"><option value="games">Игры</option><option value="software">Программы</option><option value="hardware">Железо</option><option value="mobile">Мобильные</option><option value="tech">Технологии</option><option value="cinema">Кино</option><option value="science">Наука</option><option value="offtop">Оффтоп</option></select></label>' +
-      '<label>Текст<textarea name="body" required rows="7"></textarea></label><p data-message role="alert"></p><button class="btn btn--primary" type="submit">Опубликовать</button></form>';
+        '<label>Текст<textarea name="body" required rows="7"></textarea></label><label>Обложка (необязательно, до 5 МБ)<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></label><p data-message role="alert"></p><button class="btn btn--primary" type="submit">Опубликовать</button></form>';
     dialog.showModal();
     var form = dialog.querySelector('form');
     form.onsubmit = function (event) {
       event.preventDefault();
-      request('/articles', { method: 'POST', body: JSON.stringify({ title: form.title.value, body: form.body.value, category: form.category.value }) })
-        .then(function () { dialog.close(); window.location.reload(); }).catch(function (error) { showError(form, error); });
+        request('/articles', { method: 'POST', body: JSON.stringify({ title: form.title.value, body: form.body.value, category: form.category.value }) })
+          .then(function (article) { return form.image.files[0] ? uploadFile('/articles/' + article.id + '/image', form.image.files[0]) : article; })
+          .then(function () { dialog.close(); window.location.reload(); }).catch(function (error) { showError(form, error); });
     };
+  }
+
+  function uploadFile(path, file) {
+    var formData = new FormData(); formData.append('image', file);
+    return fetch(api + path, { method: 'POST', credentials: 'include', body: formData }).then(function (response) { return response.json().catch(function () { return {}; }).then(function (data) { if (!response.ok) throw new Error(data.detail || 'Не удалось загрузить изображение'); return data; }); });
   }
 
   function loadArticles() {
@@ -162,7 +194,7 @@
       articles.forEach(function (article) {
         var item = document.createElement('li');
         item.className = 'thread'; item.dataset.category = article.category;
-        item.innerHTML = '<div class="thread__main"><a class="thread__title" href="#article-' + article.id + '">' + safe(article.title) + '</a><p class="thread__excerpt">' + safe(article.body.slice(0, 190)) + '</p><div class="thread__meta"><a href="/profile/' + encodeURIComponent(article.author) + '" data-profile="' + safe(article.author) + '">' + safe(article.author) + '</a><span>' + article.comments + ' комментариев · ' + article.reactions + ' реакций</span><button type="button" data-open="' + article.id + '">Открыть</button></div></div>';
+        item.innerHTML = '<div class="thread__main">' + (article.image_url ? '<img class="article-cover" src="' + safe(article.image_url) + '" alt="Обложка статьи">' : '') + '<a class="thread__title" href="#article-' + article.id + '">' + safe(article.title) + '</a><p class="thread__excerpt">' + safe(article.body.slice(0, 190)) + '</p><div class="thread__meta">' + (article.avatar_url ? '<img class="user-avatar user-avatar--small" src="' + safe(article.avatar_url) + '" alt=""> ' : '') + '<a href="/profile/' + encodeURIComponent(article.author) + '" data-profile="' + safe(article.author) + '">' + safe(article.author) + '</a><span>' + article.comments + ' комментариев · ' + article.reactions + ' реакций</span><button type="button" data-open="' + article.id + '">Открыть</button></div></div>';
         list.appendChild(item);
         item.querySelector('[data-open]').onclick = function () { showArticle(article.id); };
         item.querySelector('[data-profile]').onclick = function (event) { event.preventDefault(); showProfile(article.author); };
@@ -171,6 +203,7 @@
   }
 
   function showProfile(username) {
+    if (window.location.pathname.indexOf('/profile/') === 0) return renderProfilePage(decodeURIComponent(window.location.pathname.slice('/profile/'.length)));
     request('/users/' + encodeURIComponent(username)).then(function (data) {
       var html = '<div class="backend-form"><button class="dialog-close">×</button><h2>Профиль ' + safe(data.user.username) + '</h2><p>Участник с ' + safe(data.user.created_at) + '</p><h3>Публикации</h3>';
       data.articles.forEach(function (article) { html += '<p><button type="button" data-open="' + article.id + '">' + safe(article.title) + '</button> · ' + article.comments + ' комментариев</p>'; });
@@ -178,6 +211,15 @@
       dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
       dialog.querySelectorAll('[data-open]').forEach(function (button) { button.onclick = function () { showArticle(button.dataset.open); }; });
     }).catch(function (error) { alert(error.message); });
+  }
+
+  function renderProfilePage(username) {
+    document.querySelectorAll('main > section, main > .container, main > div').forEach(function (node) { node.hidden = true; });
+    var host = document.createElement('main'); host.className = 'container account-page'; host.innerHTML = '<section class="panel">Загружаю профиль…</section>'; document.body.insertBefore(host, document.querySelector('.site-footer'));
+    request('/users/' + encodeURIComponent(username)).then(function (data) {
+      var html = '<section class="panel"><a href="/">← На главную</a><h1>Профиль ' + safe(data.user.username) + '</h1>' + (data.user.avatar_url ? '<img class="user-avatar" src="' + safe(data.user.avatar_url) + '" alt="Аватар ' + safe(data.user.username) + '">' : '') + '<p>На сайте с ' + safe(data.user.created_at) + '</p><h2>Публикации</h2>';
+      data.articles.forEach(function (article) { html += '<article><h3>' + safe(article.title) + '</h3><p>' + safe(article.category) + ' · ' + article.comments + ' комментариев</p></article>'; }); host.innerHTML = html + '</section>';
+    }).catch(function (error) { host.innerHTML = '<section class="panel"><h1>Профиль не найден</h1><p>' + safe(error.message) + '</p><a href="/">На главную</a></section>'; });
   }
 
   function loadCommunities() {
@@ -218,18 +260,28 @@
     Promise.all([request('/articles/' + id), request('/articles/' + id + '/comments')]).then(function (result) {
       var article = result[0], comments = result[1];
       var commentHtml = comments.map(function (comment) { return '<p><b>' + safe(comment.author) + ':</b> ' + safe(comment.body) + '</p>'; }).join('');
-      dialog.innerHTML = '<div class="backend-form article-view"><button class="dialog-close" aria-label="Закрыть">×</button><h2>' + safe(article.title) + '</h2><p>' + safe(article.body).replace(/\n/g, '<br>') + '</p><button type="button" data-react>♥ Реакция</button><h3>Комментарии</h3><div class="comment-list">' + (commentHtml || '<p>Комментариев пока нет.</p>') + '</div><form data-comment><label>Ваш комментарий<textarea name="body" required maxlength="4000"></textarea></label><p data-message role="alert"></p><button class="btn btn--primary">Отправить</button></form></div>';
+      dialog.innerHTML = '<div class="backend-form article-view"><button class="dialog-close" aria-label="Закрыть">×</button>' + (article.image_url ? '<img class="article-cover" src="' + safe(article.image_url) + '" alt="Обложка статьи">' : '') + '<h2>' + safe(article.title) + '</h2><p>' + safe(article.body).replace(/\n/g, '<br>') + '</p><button type="button" data-report>Пожаловаться</button> <button type="button" data-react>♥ Реакция</button><h3>Комментарии</h3><div class="comment-list">' + (commentHtml || '<p>Комментариев пока нет.</p>') + '</div><form data-comment><label>Ваш комментарий<textarea name="body" required maxlength="4000"></textarea></label><p data-message role="alert"></p><button class="btn btn--primary">Отправить</button></form></div>';
       dialog.showModal();
       dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
+      dialog.querySelector('[data-report]').onclick = function () { reportForm('article', id); };
       dialog.querySelector('[data-react]').onclick = function () { request('/articles/' + id + '/reaction', { method: 'PUT' }).then(function (result) { this.textContent = (result.active ? '♥ ' : '♡ ') + result.count; }.bind(this)).catch(function (error) { alert(error.message); }); };
       dialog.querySelector('[data-comment]').onsubmit = function (event) { event.preventDefault(); var form = event.currentTarget; request('/articles/' + id + '/comments', { method: 'POST', body: JSON.stringify({ body: form.body.value }) }).then(function () { showArticle(id); }).catch(function (error) { showError(form, error); }); };
     }).catch(function (error) { alert(error.message); });
   }
 
+  function reportForm(type, id) {
+    dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close">×</button><h2>Пожаловаться</h2><label>Причина<textarea name="reason" minlength="5" maxlength="1000" required></textarea></label><p data-message role="alert"></p><button class="btn btn--primary">Отправить жалобу</button></form>';
+    dialog.showModal(); var form = dialog.querySelector('form');
+    dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
+    form.onsubmit = function (event) { event.preventDefault(); request('/reports', { method: 'POST', body: JSON.stringify({ target_type: type, target_id: Number(id), reason: form.reason.value }) }).then(function () { dialog.close(); alert('Жалоба отправлена'); }).catch(function (error) { showError(form, error); }); };
+  }
+
   var style = document.createElement('style');
-  style.textContent = '.site-dialog{width:min(620px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #777;border-radius:16px;padding:0;background:#171a22;color:#f5f5f5}.site-dialog::backdrop{background:#000a}.backend-form{position:relative;padding:28px;display:grid;gap:14px}.backend-form label{display:grid;gap:6px}.backend-form input,.backend-form textarea,.backend-form select{font:inherit;padding:10px;border-radius:8px;border:1px solid #777;background:#222631;color:inherit}.dialog-close{position:absolute;right:12px;top:8px;font-size:24px;background:none;color:inherit;border:0;cursor:pointer}.backend-form [role=alert]{color:#ff9b9b;min-height:1em}.form-switch{background:none;border:0;color:#a9baff;cursor:pointer}.comment-list{max-height:180px;overflow:auto}.article-view>p{white-space:normal}';
+  style.textContent = '.site-dialog{width:min(620px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #777;border-radius:16px;padding:0;background:#171a22;color:#f5f5f5}.site-dialog::backdrop{background:#000a}.backend-form{position:relative;padding:28px;display:grid;gap:14px}.backend-form label{display:grid;gap:6px}.backend-form input,.backend-form textarea,.backend-form select{font:inherit;padding:10px;border-radius:8px;border:1px solid #777;background:#222631;color:inherit}.dialog-close{position:absolute;right:12px;top:8px;font-size:24px;background:none;color:inherit;border:0;cursor:pointer}.backend-form [role=alert]{color:#ff9b9b;min-height:1em}.form-switch{background:none;border:0;color:#a9baff;cursor:pointer}.comment-list{max-height:180px;overflow:auto}.article-view>p{white-space:normal}.article-cover{display:block;width:100%;max-height:330px;object-fit:cover;border-radius:12px}.user-avatar{width:88px;height:88px;object-fit:cover;border-radius:50%}.user-avatar--small{width:28px;height:28px;vertical-align:middle}';
   document.head.appendChild(style);
   request('/me').then(function (user) { currentUser = user.id ? user : null; updateAccountLinks(); }).catch(function () {});
+  if (window.location.pathname === '/account') renderAccountPage();
+  if (window.location.pathname.indexOf('/profile/') === 0) renderProfilePage(decodeURIComponent(window.location.pathname.slice('/profile/'.length)));
   loadArticles();
   loadCommunities();
 })();
