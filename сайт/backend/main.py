@@ -217,6 +217,21 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/api/home-summary")
+def home_summary():
+    with connect() as db:
+        stats = {
+            "users": db.execute("SELECT COUNT(*) FROM users").fetchone()[0],
+            "articles": db.execute("SELECT COUNT(*) FROM articles").fetchone()[0],
+            "comments": db.execute("SELECT COUNT(*) FROM comments").fetchone()[0],
+            "communities": db.execute("SELECT COUNT(*) FROM communities").fetchone()[0],
+        }
+        categories = [dict(row) for row in db.execute("SELECT category,COUNT(*) AS articles FROM articles GROUP BY category")]
+        trending = [dict(row) for row in db.execute("SELECT a.id,a.title,a.category,COUNT(DISTINCT c.id) AS comments,COUNT(DISTINCT r.user_id) AS reactions FROM articles a LEFT JOIN comments c ON c.article_id=a.id LEFT JOIN reactions r ON r.article_id=a.id GROUP BY a.id ORDER BY comments DESC,reactions DESC,a.id DESC LIMIT 5")]
+        active_users = [dict(row) for row in db.execute("SELECT u.username,u.avatar_url,COUNT(DISTINCT a.id)+COUNT(DISTINCT c.id) AS activity FROM users u LEFT JOIN articles a ON a.author_id=u.id LEFT JOIN comments c ON c.user_id=u.id GROUP BY u.id HAVING activity>0 ORDER BY activity DESC LIMIT 5")]
+    return {"stats": stats, "categories": categories, "trending": trending, "active_users": active_users}
+
+
 @app.get("/account", response_class=HTMLResponse)
 def account_page():
     page = (BASE_DIR.parent / "main page" / "index.html").read_text(encoding="utf-8")

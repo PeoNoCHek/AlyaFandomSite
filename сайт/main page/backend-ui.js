@@ -240,6 +240,50 @@
     }).catch(function (error) { console.warn('Не удалось загрузить сообщества:', error.message); });
   }
 
+  function loadHomeSummary() {
+    request('/home-summary').then(function (data) {
+      var heroStats = document.querySelectorAll('.hero__stat strong');
+      if (heroStats[0]) heroStats[0].textContent = data.stats.articles;
+      if (heroStats[1]) heroStats[1].textContent = data.stats.comments;
+      if (heroStats[2]) heroStats[2].textContent = data.stats.communities;
+      if (heroStats[3]) heroStats[3].textContent = data.stats.users;
+      var heroLabels = document.querySelectorAll('.hero__stat dt');
+      if (heroLabels[0]) heroLabels[0].textContent = 'Статей';
+      if (heroLabels[1]) heroLabels[1].textContent = 'Комментариев';
+      if (heroLabels[2]) heroLabels[2].textContent = 'Сообществ';
+      if (heroLabels[3]) heroLabels[3].textContent = 'Участников';
+      var boxes = document.querySelectorAll('.stats-grid .stat-box strong');
+      [data.stats.users, data.stats.articles, data.stats.comments, data.stats.communities].forEach(function (value, index) { if (boxes[index]) boxes[index].textContent = value; });
+      var boxLabels = document.querySelectorAll('.stats-grid .stat-box span');
+      ['участников', 'статей', 'комментариев', 'сообществ'].forEach(function (label, index) { if (boxLabels[index]) boxLabels[index].textContent = label; });
+      var online = document.querySelector('.online'); if (online) online.remove();
+      var categoryCounts = {};
+      data.categories.forEach(function (row) { categoryCounts[row.category] = row.articles; });
+      document.querySelectorAll('.category[data-filter]').forEach(function (card) {
+        var label = card.querySelector('.category__count');
+        if (label) label.textContent = (categoryCounts[card.dataset.filter] || 0) + ' статей';
+      });
+      var trending = document.querySelector('.trending');
+      if (trending) {
+        trending.innerHTML = '';
+        if (!data.trending.length) trending.innerHTML = '<li><p>Пока нет обсуждений</p></li>';
+        data.trending.forEach(function (article, index) {
+          var item = document.createElement('li'); item.innerHTML = '<span class="trending__rank">' + (index + 1) + '</span><div><button class="trending__title" type="button" data-open="' + article.id + '">' + safe(article.title) + '</button><p class="trending__meta">' + article.comments + ' комментариев · ' + article.reactions + ' реакций</p></div>';
+          item.querySelector('[data-open]').onclick = function () { showArticle(article.id); }; trending.appendChild(item);
+        });
+      }
+      var authors = document.querySelector('.authors');
+      if (authors) {
+        authors.innerHTML = '';
+        if (!data.active_users.length) authors.innerHTML = '<li>Пока нет активности участников</li>';
+        data.active_users.forEach(function (user) {
+          var item = document.createElement('li'); item.innerHTML = (user.avatar_url ? '<img class="user-avatar user-avatar--small" src="' + safe(user.avatar_url) + '" alt="">' : '<span class="avatar avatar--sm" aria-hidden="true">' + safe(user.username.slice(0, 1).toUpperCase()) + '</span>') + '<span class="authors__name">' + safe(user.username) + '</span><span class="authors__count">' + user.activity + '</span>';
+          item.querySelector('.authors__name').onclick = function () { window.location.href = '/profile/' + encodeURIComponent(user.username); }; authors.appendChild(item);
+        });
+      }
+    }).catch(function (error) { console.warn('Не удалось загрузить сводку:', error.message); });
+  }
+
   function showCommunity(slug) {
     request('/communities/' + encodeURIComponent(slug)).then(function (data) {
       var c = data.community;
@@ -284,4 +328,5 @@
   if (window.location.pathname.indexOf('/profile/') === 0) renderProfilePage(decodeURIComponent(window.location.pathname.slice('/profile/'.length)));
   loadArticles();
   loadCommunities();
+  loadHomeSummary();
 })();

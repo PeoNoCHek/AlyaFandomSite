@@ -39,6 +39,14 @@ python -m uvicorn main:app --app-dir backend --reload
 
 SQLite хранится в `backend/data/forum.sqlite3`. Входящие значения проверяются Pydantic, SQL выполняется с параметрами, пароли хранятся как PBKDF2-хеши.
 
+## Запуск через Docker
+
+Из папки `сайт` выполните `docker compose up --build`. Откройте <http://localhost:8080>. SQLite и загруженные изображения сохраняются в Docker volumes после перезапуска контейнеров. Чтобы создать первого администратора, задайте `ADMIN_USERNAME` и `ADMIN_PASSWORD` в `.env` перед запуском.
+
+## Автоматические проверки
+
+Установите тестовые зависимости командой `python -m pip install -r requirements-dev.txt`, затем выполните `python -m pytest -q`. API-тесты используют временную отдельную SQLite-базу. Проверки интерфейса валидируют синтаксис скриптов Node.js и наличие обязательного viewport и подключённых файлов.
+
 ## Файлы
 
 - `main page/` — главная страница и клиентский JavaScript.
