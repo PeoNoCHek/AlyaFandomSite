@@ -155,3 +155,32 @@ body.pencil {
 }
 
 .pencil .join-band__panel p { color: var(--text-dim); }
+
+/* Keep the paper palette while using clean, regular component edges. */
+.pencil::before { display: none; }
+.pencil button,
+.pencil .btn,
+.pencil .chip,
+.pencil .panel,
+.pencil .hero__panel,
+.pencil .category,
+.pencil .community,
+.pencil .cta-card,
+.pencil .join-band__panel,
+.pencil .p-panel,
+.pencil .p-btn,
+.pencil .p-chip,
+.pencil .p-card { filter: none; }
+.pencil,
+.pencil .btn,
+.pencil .chip,
+.pencil .panel,
+.pencil .hero__panel,
+.pencil .category,
+.pencil .community,
+.pencil .join-band__panel { border-radius: 12px; }
+.pencil .btn,
+.pencil button { border-radius: 8px; }
+.pencil .chip { border-radius: 999px; }
+.pencil .category { border-radius: 12px; }
+.pencil .community__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }

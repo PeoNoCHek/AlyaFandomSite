@@ -223,13 +223,15 @@
   }
 
   function loadCommunities() {
+    var pictures = { server: 'домашний сервер.jpe', hardware: 'железный цех.jpe', cinema: 'кино и сериалы.jpe', mobile: 'мобильная база.jpe', software: 'софт и код.jpe' };
     request('/communities').then(function (communities) {
       var grid = document.querySelector('.communities__grid');
       if (!grid) return;
       grid.innerHTML = '';
       communities.forEach(function (community) {
         var card = document.createElement('article'); card.className = 'community';
-        card.innerHTML = '<div class="community__cover cover--' + safe(community.category) + '"><span class="community__emoji">' + safe(community.emoji) + '</span><span class="community__members">' + community.members + ' участников</span></div><div class="community__body"><h3 class="community__name"><a href="#community-' + encodeURIComponent(community.slug) + '" data-community="' + safe(community.slug) + '">' + safe(community.name) + '</a></h3><p class="community__desc">' + safe(community.description) + '</p><p class="community__meta">' + community.articles + ' статей</p><button class="btn btn--ghost btn--small btn--block" type="button" data-join="' + safe(community.slug) + '" aria-pressed="' + Boolean(community.joined) + '">' + (community.joined ? 'Вы участник · выйти' : 'Вступить') + '</button></div>';
+        var picture = pictures[community.slug];
+        card.innerHTML = '<div class="community__cover cover--' + safe(community.category) + '">' + (picture ? '<img src="' + encodeURIComponent(picture).replace(/%2F/g, '/') + '" alt="" loading="lazy">' : '<span class="community__emoji">' + safe(community.emoji) + '</span>') + '<span class="community__members">' + community.members + ' участников</span></div><div class="community__body"><h3 class="community__name"><a href="#community-' + encodeURIComponent(community.slug) + '" data-community="' + safe(community.slug) + '">' + safe(community.name) + '</a></h3><p class="community__desc">' + safe(community.description) + '</p><p class="community__meta">' + community.articles + ' статей</p><button class="btn btn--ghost btn--small btn--block" type="button" data-join="' + safe(community.slug) + '" aria-pressed="' + Boolean(community.joined) + '">' + (community.joined ? 'Вы участник · выйти' : 'Вступить') + '</button></div>';
         grid.appendChild(card);
         card.querySelector('[data-community]').onclick = function (event) { event.preventDefault(); showCommunity(community.slug); };
         card.querySelector('[data-join]').onclick = function () {
