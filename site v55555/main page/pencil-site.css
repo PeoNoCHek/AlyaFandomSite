@@ -1,0 +1,271 @@
+body.pencil {
+  color-scheme: light;
+
+  --font: var(--p-font);
+
+  --bg: var(--p-paper);
+  --page-bg: var(--p-paper);
+  --bg-elev: #fffdf9;
+  --bg-soft: #f3efe6;
+  --bg-soft-2: #ece7db;
+  --border: rgba(58, 50, 38, .18);
+  --border-strong: rgba(58, 50, 38, .35);
+  --text: var(--p-ink);
+  --text-dim: #6b6252;
+  --text-faint: #8a8172;
+
+  --accent: var(--p-ink);
+  --accent-ink: var(--p-paper);
+  --accent-soft: rgba(58, 50, 38, .08);
+  --accent-text: var(--p-blue);
+  --accent-2: var(--p-blue);
+  --accent-3: var(--p-blue);
+  --ok: var(--p-blue);
+
+  --hl-a: #6b6252;
+  --hl-b: #4a6076;
+
+  --header-bg: rgba(252, 251, 248, .85);
+  --hero-bg: linear-gradient(135deg, #fffdf9, #f3efe6 75%);
+  --hero-dot: rgba(58, 50, 38, .12);
+
+  --panel-shadow: 1px 2px 6px rgba(60, 50, 30, .10);
+  --shadow-lg: 2px 4px 12px rgba(60, 50, 30, .14);
+  --shadow-sm: 1px 2px 5px rgba(60, 50, 30, .12);
+
+  --radius-lg: var(--p-radius);
+  --radius: var(--p-radius);
+  --radius-sm: 6px 4px 5px 4px / 4px 5px 4px 6px;
+}
+
+/* категории форума — один приглушённый тон вместо радуги */
+.pencil [data-category],
+.pencil [data-filter] { --cat: #6b6252; }
+
+/* ---------- ссылки и кнопки ---------- */
+
+/* заголовки тем и сообществ — графит, не синие ссылки */
+.pencil .thread__title,
+.pencil .trending__title,
+.pencil .community__name a { color: var(--text); }
+
+.pencil .btn {
+  color: var(--text);
+  border-radius: var(--p-radius);
+  filter: url(#pencil-edge-1);
+}
+
+.pencil .btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.pencil .btn--ghost { color: var(--text); }
+
+.pencil .btn--dark {
+  background: var(--p-ink);
+  color: var(--p-paper);
+}
+
+.pencil .btn--ghost-dark {
+  background: transparent;
+  border-color: var(--p-line);
+  color: var(--text);
+}
+
+.pencil .chip {
+  border-radius: var(--p-radius);
+  filter: url(#pencil-edge-2);
+}
+
+/* ---------- «нарисованные» поверхности ---------- */
+
+.pencil .panel,
+.pencil .hero__panel,
+.pencil .category,
+.pencil .community,
+.pencil .cta-card,
+.pencil .join-band__panel {
+  border: 1px solid var(--p-line);
+  filter: url(#pencil-edge-0);
+}
+
+.pencil .community { filter: url(#pencil-edge-3); }
+
+/* аватары — графитовые кружки вместо градиентов */
+.pencil .avatar,
+.pencil .avatar--v1,
+.pencil .avatar--v2,
+.pencil .avatar--v3,
+.pencil .avatar--v4,
+.pencil .avatar--v5,
+.pencil .avatar--v6 {
+  background: var(--bg-soft);
+  color: var(--p-ink);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* обложки сообществ — бумажные оттенки */
+.pencil .cover--games,
+.pencil .cover--software,
+.pencil .cover--hardware,
+.pencil .cover--mobile,
+.pencil .cover--cinema,
+.pencil .cover--server {
+  background: linear-gradient(135deg, #f3efe6, #e7e1d3);
+}
+
+/* CTA-карточка и полоса регистрации — без ярких градиентов */
+.pencil .cta-card {
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.pencil .cta-card::after { border-color: rgba(58, 50, 38, .08); }
+.pencil .cta-card p { color: var(--text-dim); }
+
+.pencil .cta-card .btn {
+  background: var(--p-ink);
+  color: var(--p-paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.pencil .cta-card .btn:hover { background: #57493a; }
+
+.pencil .join-band__panel {
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.pencil .join-band__panel::before {
+  background-image: radial-gradient(rgba(58, 50, 38, .12) 1px, transparent 1px);
+  opacity: .35;
+}
+
+.pencil .join-band__panel p { color: var(--text-dim); }
+
+/* Keep the paper palette while using clean, regular component edges. */
+.pencil::before { display: none; }
+.pencil button,
+.pencil .btn,
+.pencil .chip,
+.pencil .panel,
+.pencil .hero__panel,
+.pencil .category,
+.pencil .community,
+.pencil .cta-card,
+.pencil .join-band__panel,
+.pencil .p-panel,
+.pencil .p-btn,
+.pencil .p-chip,
+.pencil .p-card { filter: none; }
+.pencil,
+.pencil .btn,
+.pencil .chip,
+.pencil .panel,
+.pencil .hero__panel,
+.pencil .category,
+.pencil .community,
+.pencil .join-band__panel { border-radius: 12px; }
+.pencil .btn,
+.pencil button { border-radius: 8px; }
+.pencil .chip { border-radius: 999px; }
+.pencil .category { border-radius: 12px; }
+
+
+.pencil .community__cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    line-height: 0;
+}
+
+.pencil .community__cover > img {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: 100% !important;
+    object-fit: initial !important;
+    object-position: center;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.pencil .community__cover:has(> img)::before {
+    display: none !important;
+}
+
+
+/* ---------- тёмная «грифельная» тема в том же карандашном стиле ---------- */
+
+html[data-theme="dark"] body.pencil {
+  color-scheme: dark;
+
+  --p-paper: #191b20;
+  --p-ink: #e9e3d6;
+  --p-line: #6f695d;
+  --p-blue: #96b9df;
+
+  --bg: var(--p-paper);
+  --page-bg: var(--p-paper);
+  --bg-elev: #1f222a;
+  --bg-soft: #252933;
+  --bg-soft-2: #2c313d;
+  --border: rgba(233, 227, 214, .15);
+  --border-strong: rgba(233, 227, 214, .3);
+  --text: var(--p-ink);
+  --text-dim: #b5afa2;
+  --text-faint: #8e887b;
+
+  --accent: var(--p-ink);
+  --accent-ink: var(--p-paper);
+  --accent-soft: rgba(233, 227, 214, .1);
+  --accent-text: var(--p-blue);
+  --accent-2: var(--p-blue);
+  --accent-3: var(--p-blue);
+  --ok: var(--p-blue);
+
+  --hl-a: #b5afa2;
+  --hl-b: #96b9df;
+
+  --header-bg: rgba(25, 27, 32, .86);
+  --hero-bg: linear-gradient(135deg, #20242d, #191b20 75%);
+  --hero-dot: rgba(233, 227, 214, .1);
+
+  --panel-shadow: 1px 2px 6px rgba(0, 0, 0, .35);
+  --shadow-lg: 2px 4px 12px rgba(0, 0, 0, .45);
+  --shadow-sm: 1px 2px 5px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="dark"] body.pencil button:where(:not(.btn--primary):not(.p-btn--primary):not(.btn--dark):not(.is-joined)),
+html[data-theme="dark"] body.pencil .p-btn:where(:not(.p-btn--primary)),
+html[data-theme="dark"] body.pencil .p-chip,
+html[data-theme="dark"] body.pencil .p-panel,
+html[data-theme="dark"] body.pencil .p-card {
+  background: rgba(233, 227, 214, .07);
+  color: var(--p-ink);
+}
+
+html[data-theme="dark"] body.pencil .cover--games,
+html[data-theme="dark"] body.pencil .cover--software,
+html[data-theme="dark"] body.pencil .cover--hardware,
+html[data-theme="dark"] body.pencil .cover--mobile,
+html[data-theme="dark"] body.pencil .cover--cinema,
+html[data-theme="dark"] body.pencil .cover--server {
+  background: linear-gradient(135deg, #252933, #1f222a);
+}
+
+html[data-theme="dark"] body.pencil .cta-card::after { border-color: rgba(233, 227, 214, .08); }
+html[data-theme="dark"] body.pencil .cta-card .btn:hover { background: #f4efe4; }
+html[data-theme="dark"] body.pencil .join-band__panel::before {
+  background-image: radial-gradient(rgba(233, 227, 214, .12) 1px, transparent 1px);
+}

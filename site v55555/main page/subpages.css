@@ -1,0 +1,17 @@
+.subpage { padding-top: 24px; padding-bottom: 32px; }
+.subpage .tabs { flex-wrap: wrap; margin-bottom: 14px; }
+.rules { max-width: 70ch; padding-left: 1.4em; }
+.rules li { margin-bottom: 18px; }
+.rules h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.rules p { margin: 0; line-height: 1.6; }
+#feed h2 { font-size: 1.1rem; margin: 18px 0 6px; }
+.feed-item { display: block; width: 100%; padding: 10px 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.feed-item small { display: block; color: var(--text-dim); }
+.account .panel { margin-bottom: 16px; }
+.account__card { display: flex; gap: 20px; align-items: center; }
+.account__avatar { flex: none; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--bg-soft); font-size: 2rem; }
+.account__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.account li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.account li > :first-child { flex: 1 1 240px; }
+.account__form { display: grid; gap: 10px; max-width: 360px; }
+.account__form input { display: block; width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; }
