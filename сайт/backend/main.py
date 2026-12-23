@@ -1,0 +1,331 @@
+"""Небольшой API форума на FastAPI и встроенной SQLite."""
+import hashlib
+import secrets
+import sqlite3
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = BASE_DIR / "data" / "forum.sqlite3"
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+app = FastAPI(title="AlyaFandomSite API")
+app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:8000", "http://localhost:8000"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+
+def connect():
+    db = sqlite3.connect(DB_PATH, timeout=10)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("PRAGMA busy_timeout = 5000")
+    return db
+
+
+def init_db():
+    with connect() as db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS sessions (
+            token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS articles (
+            id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT 'all', author_id INTEGER NOT NULL REFERENCES users(id),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS comments (
+            id INTEGER PRIMARY KEY, article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+            user_id INTEGER NOT NULL REFERENCES users(id), parent_id INTEGER REFERENCES comments(id) ON DELETE CASCADE,
+            body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS reactions (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+            kind TEXT NOT NULL, PRIMARY KEY(user_id, article_id)
+        );
+        """)
+
+
+@app.on_event("startup")
+def startup():
+    init_db()
+
+
+class RegisterData(BaseModel):
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[\wА-Яа-яЁё.-]+$")
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginData(BaseModel):
+    username: str
+    password: str
+
+
+class ArticleData(BaseModel):
+    title: str = Field(min_length=3, max_length=180)
+    body: str = Field(min_length=1, max_length=20000)
+    category: str = Field(default="all", max_length=32)
+
+
+class CommentData(BaseModel):
+    body: str = Field(min_length=1, max_length=4000)
+    parent_id: Optional[int] = None
+
+
+class RoleData(BaseModel):
+    role: str = Field(pattern=r"^(user|moderator|admin)$")
+
+
+def password_hash(password: str) -> str:
+    # PBKDF2 включён в Python, поэтому для простого учебного запуска не нужна библиотека.
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 310000).hex()
+    return f"{salt}${digest}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    salt, expected = stored.split("$", 1)
+    actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 310000).hex()
+    return secrets.compare_digest(actual, expected)
+
+
+def current_user(request: Request):
+    token = request.cookies.get("session")
+    if not token:
+        return None
+    with connect() as db:
+        row = db.execute("SELECT users.id, username, role FROM sessions JOIN users ON users.id=sessions.user_id WHERE token=?", (token,)).fetchone()
+    return dict(row) if row else None
+
+
+def require_user(request: Request):
+    user = current_user(request)
+    if not user:
+        raise HTTPException(401, "Сначала войдите в аккаунт")
+    return user
+
+
+def require_staff(request: Request, admin_only: bool = False):
+    user = require_user(request)
+    allowed = ("admin",) if admin_only else ("admin", "moderator")
+    if user["role"] not in allowed:
+        raise HTTPException(403, "Недостаточно прав")
+    return user
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/register", status_code=201)
+def register(data: RegisterData, response: Response):
+    with connect() as db:
+        try:
+            result = db.execute("INSERT INTO users(username, password_hash) VALUES (?, ?)", (data.username, password_hash(data.password)))
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "Это имя уже занято")
+        token = secrets.token_urlsafe(32)
+        db.execute("INSERT INTO sessions(token, user_id) VALUES (?, ?)", (token, result.lastrowid))
+    response.set_cookie("session", token, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 14)
+    return {"id": result.lastrowid, "username": data.username, "role": "user"}
+
+
+@app.post("/api/login")
+def login(data: LoginData, response: Response):
+    with connect() as db:
+        row = db.execute("SELECT * FROM users WHERE username=?", (data.username,)).fetchone()
+        if not row or not verify_password(data.password, row["password_hash"]):
+            raise HTTPException(401, "Неверное имя или пароль")
+        token = secrets.token_urlsafe(32)
+        db.execute("INSERT INTO sessions(token, user_id) VALUES (?, ?)", (token, row["id"]))
+    response.set_cookie("session", token, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 14)
+    return {"id": row["id"], "username": row["username"], "role": row["role"]}
+
+
+@app.post("/api/logout")
+def logout(request: Request, response: Response):
+    token = request.cookies.get("session")
+    if token:
+        with connect() as db:
+            db.execute("DELETE FROM sessions WHERE token=?", (token,))
+    response.delete_cookie("session")
+    return {"ok": True}
+
+
+@app.get("/api/me")
+def me(request: Request):
+    return current_user(request) or {"id": None, "username": None, "role": None}
+
+
+@app.get("/api/users/{username}")
+def public_profile(username: str):
+    with connect() as db:
+        user = db.execute("SELECT id,username,role,created_at FROM users WHERE username=?", (username,)).fetchone()
+        if not user:
+            raise HTTPException(404, "Пользователь не найден")
+        posts = db.execute("SELECT id,title,category,created_at,(SELECT COUNT(*) FROM comments WHERE article_id=articles.id) AS comments FROM articles WHERE author_id=? ORDER BY id DESC", (user["id"],)).fetchall()
+    return {"user": dict(user), "articles": [dict(row) for row in posts]}
+
+
+@app.get("/api/account")
+def account(request: Request):
+    user = require_user(request)
+    with connect() as db:
+        posts = db.execute("SELECT id,title,body,category,created_at FROM articles WHERE author_id=? ORDER BY id DESC", (user["id"],)).fetchall()
+        comments = db.execute("SELECT c.id,c.body,c.article_id,c.created_at,a.title FROM comments c JOIN articles a ON a.id=c.article_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 50", (user["id"],)).fetchall()
+    return {"user": user, "articles": [dict(row) for row in posts], "comments": [dict(row) for row in comments]}
+
+
+@app.get("/api/articles")
+def list_articles(q: str = "", category: str = "all", limit: int = 100, offset: int = 0):
+    limit = max(1, min(limit, 100))
+    with connect() as db:
+        rows = db.execute("""SELECT a.id, a.title, a.body, a.category, a.created_at, u.username AS author,
+          (SELECT COUNT(*) FROM comments c WHERE c.article_id=a.id) AS comments,
+          (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id) AS reactions
+          FROM articles a JOIN users u ON u.id=a.author_id
+          WHERE (?='' OR a.category=?) AND (?='' OR a.title LIKE ? OR a.body LIKE ?)
+          ORDER BY a.created_at DESC LIMIT ? OFFSET ?""",
+          (category if category != "all" else "", category, q, f"%{q}%", f"%{q}%", limit, offset)).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.get("/api/articles/{article_id}")
+def get_article(article_id: int):
+    with connect() as db:
+        row = db.execute("SELECT a.*, u.username AS author FROM articles a JOIN users u ON u.id=a.author_id WHERE a.id=?", (article_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Статья не найдена")
+    return dict(row)
+
+
+@app.post("/api/articles", status_code=201)
+def create_article(data: ArticleData, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        cursor = db.execute("INSERT INTO articles(title, body, category, author_id) VALUES (?, ?, ?, ?)", (data.title, data.body, data.category, user["id"]))
+        article_id = cursor.lastrowid
+    return get_article(article_id)
+
+
+@app.put("/api/articles/{article_id}")
+def update_article(article_id: int, data: ArticleData, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        row = db.execute("SELECT author_id FROM articles WHERE id=?", (article_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Статья не найдена")
+        if row["author_id"] != user["id"] and user["role"] != "admin":
+            raise HTTPException(403, "Недостаточно прав")
+        db.execute("UPDATE articles SET title=?, body=?, category=? WHERE id=?", (data.title, data.body, data.category, article_id))
+    return get_article(article_id)
+
+
+@app.delete("/api/articles/{article_id}", status_code=204)
+def delete_article(article_id: int, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        row = db.execute("SELECT author_id FROM articles WHERE id=?", (article_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Статья не найдена")
+        if row["author_id"] != user["id"] and user["role"] not in ("admin", "moderator"):
+            raise HTTPException(403, "Недостаточно прав")
+        db.execute("DELETE FROM articles WHERE id=?", (article_id,))
+
+
+@app.get("/api/articles/{article_id}/comments")
+def list_comments(article_id: int):
+    with connect() as db:
+        rows = db.execute("SELECT c.id, c.article_id, c.parent_id, c.body, c.created_at, u.username AS author FROM comments c JOIN users u ON u.id=c.user_id WHERE article_id=? ORDER BY c.created_at", (article_id,)).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/articles/{article_id}/comments", status_code=201)
+def add_comment(article_id: int, data: CommentData, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        if not db.execute("SELECT id FROM articles WHERE id=?", (article_id,)).fetchone():
+            raise HTTPException(404, "Статья не найдена")
+        if data.parent_id and not db.execute("SELECT id FROM comments WHERE id=? AND article_id=?", (data.parent_id, article_id)).fetchone():
+            raise HTTPException(404, "Комментарий для ответа не найден")
+        cursor = db.execute("INSERT INTO comments(article_id, user_id, parent_id, body) VALUES (?, ?, ?, ?)", (article_id, user["id"], data.parent_id, data.body))
+        row = db.execute("SELECT c.*, u.username AS author FROM comments c JOIN users u ON u.id=c.user_id WHERE c.id=?", (cursor.lastrowid,)).fetchone()
+    return dict(row)
+
+
+@app.put("/api/articles/{article_id}/reaction")
+def set_reaction(article_id: int, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        if not db.execute("SELECT id FROM articles WHERE id=?", (article_id,)).fetchone():
+            raise HTTPException(404, "Статья не найдена")
+        old = db.execute("SELECT kind FROM reactions WHERE user_id=? AND article_id=?", (user["id"], article_id)).fetchone()
+        if old:
+            db.execute("DELETE FROM reactions WHERE user_id=? AND article_id=?", (user["id"], article_id))
+            active = False
+        else:
+            db.execute("INSERT INTO reactions(user_id, article_id, kind) VALUES (?, ?, 'like')", (user["id"], article_id))
+            active = True
+        count = db.execute("SELECT COUNT(*) FROM reactions WHERE article_id=?", (article_id,)).fetchone()[0]
+    return {"active": active, "count": count}
+
+
+@app.get("/api/admin/overview")
+def admin_overview(request: Request):
+    require_staff(request)
+    with connect() as db:
+        return {
+            "users": db.execute("SELECT COUNT(*) FROM users").fetchone()[0],
+            "articles": db.execute("SELECT COUNT(*) FROM articles").fetchone()[0],
+            "comments": db.execute("SELECT COUNT(*) FROM comments").fetchone()[0],
+            "recent_articles": [dict(row) for row in db.execute("SELECT a.id,a.title,a.created_at,u.username AS author FROM articles a JOIN users u ON u.id=a.author_id ORDER BY a.id DESC LIMIT 30")],
+            "recent_comments": [dict(row) for row in db.execute("SELECT c.id,c.article_id,c.body,c.created_at,u.username AS author FROM comments c JOIN users u ON u.id=c.user_id ORDER BY c.id DESC LIMIT 50")],
+            "users_list": [dict(row) for row in db.execute("SELECT id,username,role,created_at FROM users ORDER BY id")]
+        }
+
+
+@app.delete("/api/moderation/comments/{comment_id}", status_code=204)
+def moderate_comment(comment_id: int, request: Request):
+    require_staff(request)
+    with connect() as db:
+        if not db.execute("SELECT id FROM comments WHERE id=?", (comment_id,)).fetchone():
+            raise HTTPException(404, "Комментарий не найден")
+        db.execute("DELETE FROM comments WHERE id=?", (comment_id,))
+
+
+@app.patch("/api/admin/users/{user_id}/role")
+def change_role(user_id: int, data: RoleData, request: Request):
+    admin = require_staff(request, admin_only=True)
+    if user_id == admin["id"] and data.role != "admin":
+        raise HTTPException(400, "Нельзя снять роль администратора у самого себя")
+    with connect() as db:
+        if not db.execute("SELECT id FROM users WHERE id=?", (user_id,)).fetchone():
+            raise HTTPException(404, "Пользователь не найден")
+        db.execute("UPDATE users SET role=? WHERE id=?", (data.role, user_id))
+    return {"id": user_id, "role": data.role}
+
+
+@app.delete("/api/admin/users/{user_id}", status_code=204)
+def remove_user(user_id: int, request: Request):
+    admin = require_staff(request, admin_only=True)
+    if user_id == admin["id"]:
+        raise HTTPException(400, "Нельзя удалить собственный аккаунт из панели")
+    with connect() as db:
+        if not db.execute("SELECT id FROM users WHERE id=?", (user_id,)).fetchone():
+            raise HTTPException(404, "Пользователь не найден")
+        db.execute("DELETE FROM users WHERE id=?", (user_id,))
+
+
+# Главная и её стили отдаются тем же сервером: сайт достаточно открыть по адресу localhost:8000.
+app.mount("/", StaticFiles(directory=BASE_DIR.parent / "main page", html=True), name="site")
