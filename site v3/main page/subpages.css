@@ -1,0 +1,9 @@
+.subpage { padding-top: 24px; padding-bottom: 32px; }
+.subpage .tabs { flex-wrap: wrap; margin-bottom: 14px; }
+.rules { max-width: 70ch; padding-left: 1.4em; }
+.rules li { margin-bottom: 18px; }
+.rules h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.rules p { margin: 0; line-height: 1.6; }
+#feed h2 { font-size: 1.1rem; margin: 18px 0 6px; }
+.feed-item { display: block; width: 100%; padding: 10px 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.feed-item small { display: block; color: var(--text-dim); }

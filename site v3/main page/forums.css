@@ -1,0 +1,156 @@
+/* =========================================================
+   ПиццаТолк — страница форумов
+   Дополняет styles.css, PSt.css и pencil-site.css
+   ========================================================= */
+
+/* ---------- Хлебные крошки ---------- */
+.breadcrumbs {
+  padding-top: 18px;
+  font-size: 13.5px;
+  color: var(--text-faint);
+}
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--text-faint);
+  opacity: .6;
+}
+.breadcrumbs a {
+  color: var(--text-dim);
+  transition: color .15s ease;
+}
+.breadcrumbs a:hover { color: var(--accent-text); }
+.breadcrumbs [aria-current="page"] { color: var(--text); }
+
+/* ---------- Верхний блок страницы ---------- */
+.forum-hero .hero__title { max-width: none; }
+
+/* ---------- Разделы ---------- */
+.category.is-active {
+  border-color: color-mix(in srgb, var(--cat, var(--accent)) 65%, var(--border));
+  background: color-mix(in srgb, var(--cat, var(--accent)) 10%, var(--bg-elev));
+}
+
+/* ---------- Тулбар списка тем ---------- */
+.forum-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+.forum-toolbar__hint {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.forum-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.forum-sort select {
+  height: 34px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.forum-sort select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Список тем ---------- */
+.thread__title {
+  text-align: left;
+}
+button.thread__title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.thread__title:hover { color: var(--accent-text); }
+span.thread__title { cursor: default; }
+
+.avatar--img {
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--bg-soft);
+}
+
+.thread__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+.thread__meta a {
+  color: var(--text-dim);
+  transition: color .15s ease;
+}
+.thread__meta a:hover { color: var(--accent-text); }
+
+/* ---------- Разделы в сайдбаре ---------- */
+.forum-sections li + li { border-top: 1px solid var(--border); }
+.forum-sections a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 2px;
+  color: var(--text-dim);
+  font-size: 14px;
+  transition: color .15s ease;
+}
+.forum-sections a:hover { color: var(--text); }
+.forum-sections a.is-active {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.forum-sections__count {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 640px) {
+  .forum-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .forum-sort { width: 100%; justify-content: space-between; }
+  .forum-sort select { flex: 1; }
+}
+
+@media (max-width: 560px) {
+  .thread__meta { margin-top: 6px; }
+}
