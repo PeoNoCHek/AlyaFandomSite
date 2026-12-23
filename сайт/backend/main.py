@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Request, Response, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "data" / "forum.sqlite3"
@@ -189,7 +189,16 @@ class LoginData(BaseModel):
 class ArticleData(BaseModel):
     title: str = Field(min_length=3, max_length=180)
     body: str = Field(min_length=1, max_length=20000)
-    category: str = Field(default="all", max_length=32)
+    category: str = Field(default="all", max_length=128)
+
+    @field_validator("category")
+    @classmethod
+    def valid_categories(cls, value):
+        allowed = {"games", "software", "hardware", "mobile", "tech", "cinema", "science", "offtop"}
+        parts = [part.strip() for part in value.split(",") if part.strip()]
+        if not parts or any(part not in allowed for part in parts):
+            raise ValueError("Выберите одну или несколько доступных категорий")
+        return ",".join(dict.fromkeys(parts))
 
 
 class CommentData(BaseModel):
@@ -275,7 +284,8 @@ def home_summary():
             "comments": db.execute("SELECT COUNT(*) FROM comments").fetchone()[0],
             "communities": db.execute("SELECT COUNT(*) FROM communities").fetchone()[0],
         }
-        categories = [dict(row) for row in db.execute("SELECT category,COUNT(*) AS articles FROM articles GROUP BY category")]
+        category_names = ("games", "software", "hardware", "mobile", "tech", "cinema", "science", "offtop")
+        categories = [{"category": name, "articles": db.execute("SELECT COUNT(*) FROM articles WHERE ',' || category || ',' LIKE ?", ("%," + name + ",%",)).fetchone()[0]} for name in category_names]
         trending = [dict(row) for row in db.execute("SELECT a.id,a.title,a.category,COUNT(DISTINCT c.id) AS comments,COUNT(DISTINCT r.user_id) AS reactions FROM articles a LEFT JOIN comments c ON c.article_id=a.id LEFT JOIN reactions r ON r.article_id=a.id GROUP BY a.id ORDER BY comments DESC,reactions DESC,a.id DESC LIMIT 5")]
         active_users = [dict(row) for row in db.execute("SELECT u.username,u.avatar_url,COUNT(DISTINCT a.id)+COUNT(DISTINCT c.id) AS activity FROM users u LEFT JOIN articles a ON a.author_id=u.id LEFT JOIN comments c ON c.user_id=u.id GROUP BY u.id HAVING activity>0 ORDER BY activity DESC LIMIT 5")]
     return {"stats": stats, "categories": categories, "trending": trending, "active_users": active_users}
@@ -403,7 +413,7 @@ def community_detail(slug: str, request: Request):
         row = db.execute("SELECT c.*, (SELECT COUNT(*) FROM community_members m WHERE m.community_id=c.id) AS members, EXISTS(SELECT 1 FROM community_members m WHERE m.community_id=c.id AND m.user_id=?) AS joined FROM communities c WHERE c.slug=?", (user["id"] if user else -1, slug)).fetchone()
         if not row:
             raise HTTPException(404, "Сообщество не найдено")
-        posts = db.execute("SELECT a.id,a.title,a.body,a.created_at,u.username AS author FROM articles a JOIN users u ON u.id=a.author_id WHERE a.category=? ORDER BY a.id DESC LIMIT 30", (row["category"],)).fetchall()
+        posts = db.execute("SELECT a.id,a.title,a.body,a.created_at,u.username AS author FROM articles a JOIN users u ON u.id=a.author_id WHERE ',' || a.category || ',' LIKE ? ORDER BY a.id DESC LIMIT 30", ("%," + row["category"] + ",%",)).fetchall()
     return {"community": dict(row), "articles": [dict(item) for item in posts]}
 
 
@@ -433,9 +443,9 @@ def list_articles(q: str = "", category: str = "all", limit: int = 100, offset: 
           (SELECT COUNT(*) FROM comments c WHERE c.article_id=a.id) AS comments,
           (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id) AS reactions
           FROM articles a JOIN users u ON u.id=a.author_id
-          WHERE (?='' OR a.category=?) AND (?='' OR a.title LIKE ? OR a.body LIKE ?)
+          WHERE (?='' OR ',' || a.category || ',' LIKE ?) AND (?='' OR a.title LIKE ? OR a.body LIKE ?)
           ORDER BY a.created_at DESC LIMIT ? OFFSET ?""",
-          (category if category != "all" else "", category, q, f"%{q}%", f"%{q}%", limit, offset)).fetchall()
+          (category if category != "all" else "", "%," + category + ",%", q, f"%{q}%", f"%{q}%", limit, offset)).fetchall()
     return [dict(row) for row in rows]
 
 

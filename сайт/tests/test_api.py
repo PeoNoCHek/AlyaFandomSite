@@ -80,3 +80,14 @@ async def test_home_summary_uses_database_counts(client):
         assert summary["stats"]["users"] >= 6
         assert summary["stats"]["articles"] >= 6
         assert summary["stats"]["communities"] == 6
+
+
+@pytest.mark.asyncio
+async def test_article_can_have_multiple_categories_and_filter_matches_them(client):
+    async with client:
+        await client.post("/api/register", json={"username": "multicatuser", "password": "strong-pass-123"})
+        created = await client.post("/api/articles", json={"title": "Железо и игры", "body": "Сборка для игр", "category": "games,hardware"})
+        assert created.status_code == 201
+        assert created.json()["category"] == "games,hardware"
+        hardware = await client.get("/api/articles", params={"category": "hardware"})
+        assert any(article["title"] == "Железо и игры" for article in hardware.json())

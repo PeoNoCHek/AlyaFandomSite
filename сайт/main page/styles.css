@@ -1279,3 +1279,9 @@ html[data-theme="light"] .icon-sun { display: none; }
   .thread { grid-template-columns: minmax(0, 1fr); }
   .thread__stats { grid-column: 1; }
 }
+
+@media (max-width: 560px) {
+  .topbar__actions [data-logged-create],
+  .topbar__actions [data-logged-logout] { display: inline-flex; padding-inline: 9px; font-size: 12px; }
+  .topbar__actions { gap: 6px; }
+}
