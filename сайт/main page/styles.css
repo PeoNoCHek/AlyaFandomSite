@@ -880,25 +880,32 @@ html[data-theme="light"] .icon-sun { display: none; }
   box-shadow: var(--panel-shadow);
 }
 
+
 .community__cover {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
   height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
   overflow: hidden;
+  line-height: 0;
 }
 
 .community__cover > img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    object-fit: unset;
-    padding: 0;
-    margin: 0;
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  max-width: 100%;
+  max-height: none;
+  object-fit: fill;
+  object-position: center;
+  padding: 0;
+  margin: 0;
 }
+
+
 
 .community__cover:has(> img)::before { display: none; }
 .community__cover::before {
