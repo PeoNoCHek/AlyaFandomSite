@@ -101,3 +101,35 @@ async def test_forums_page_is_served(client):
         assert "Форумы" in response.text
         assert "forums.js" in response.text
         assert "forums.css" in response.text
+
+
+def test_app_has_separate_page_modules_and_stubs():
+    from pages import account, articles, communities, forums, home, new, profile, rules
+
+    paths = set(api.app.openapi()["paths"])
+    expected = {"/", "/index.html", "/forums", "/account", "/profile/{username}", "/communities", "/new", "/articles", "/rules"}
+    assert expected <= paths
+    assert "forums.js" in forums.forums_page()
+    assert "styles.css" in account.account_page()
+    assert "styles.css" in profile.profile_page("Mira")
+    assert "index.html" in home.home_page()
+
+    for page, title in (
+        (communities.communities_page(), "Сообщества"),
+        (new.new_page(), "Что нового"),
+        (articles.articles_page(), "Статьи"),
+        (rules.rules_page(), "Правила форума"),
+    ):
+        assert title in page
+        assert 'href="/"' in page
+
+
+def test_database_override_from_main_module(tmp_path, monkeypatch):
+    monkeypatch.setattr(api, "DB_PATH", tmp_path / "override.sqlite3")
+    monkeypatch.setattr(api, "UPLOAD_DIR", tmp_path / "uploads")
+    api.init_db()
+
+    assert (tmp_path / "override.sqlite3").exists()
+    assert (tmp_path / "uploads").is_dir()
+    with api.connect() as db:
+        assert db.execute("SELECT COUNT(*) FROM communities").fetchone()[0] == 6
