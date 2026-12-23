@@ -2,6 +2,8 @@
 import hashlib
 import secrets
 import sqlite3
+import os
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -16,6 +18,20 @@ DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="AlyaFandomSite API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:8000", "http://localhost:8000"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+RATE_LIMIT = {}
+
+
+@app.middleware("http")
+async def basic_rate_limit(request: Request, call_next):
+    if request.url.path in ("/api/login", "/api/register"):
+        now = time.time()
+        key = request.client.host if request.client else "unknown"
+        recent = [stamp for stamp in RATE_LIMIT.get(key, []) if now - stamp < 60]
+        if len(recent) >= 12:
+            return Response(content='{"detail":"Слишком много попыток. Подождите минуту."}', status_code=429, media_type="application/json")
+        recent.append(now)
+        RATE_LIMIT[key] = recent
+    return await call_next(request)
 
 
 def connect():
@@ -54,6 +70,14 @@ def init_db():
             kind TEXT NOT NULL, PRIMARY KEY(user_id, article_id)
         );
         """)
+        admin_name = os.getenv("ADMIN_USERNAME")
+        admin_password = os.getenv("ADMIN_PASSWORD")
+        if admin_name and admin_password and not db.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
+            found = db.execute("SELECT id FROM users WHERE username=?", (admin_name,)).fetchone()
+            if found:
+                db.execute("UPDATE users SET role='admin' WHERE id=?", (found["id"],))
+            else:
+                db.execute("INSERT INTO users(username,password_hash,role) VALUES(?,?, 'admin')", (admin_name, password_hash(admin_password)))
 
 
 @app.on_event("startup")
@@ -226,7 +250,7 @@ def update_article(article_id: int, data: ArticleData, request: Request):
         row = db.execute("SELECT author_id FROM articles WHERE id=?", (article_id,)).fetchone()
         if not row:
             raise HTTPException(404, "Статья не найдена")
-        if row["author_id"] != user["id"] and user["role"] != "admin":
+        if row["author_id"] != user["id"] and user["role"] not in ("admin", "moderator"):
             raise HTTPException(403, "Недостаточно прав")
         db.execute("UPDATE articles SET title=?, body=?, category=? WHERE id=?", (data.title, data.body, data.category, article_id))
     return get_article(article_id)

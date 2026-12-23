@@ -147,19 +147,34 @@
 
   function loadArticles() {
     request('/articles').then(function (articles) {
-      if (!articles.length) return;
       var list = document.querySelector('.threads');
       if (!list) return;
       var old = list.querySelectorAll('.thread');
       old.forEach(function (item) { item.remove(); });
+      if (!articles.length) {
+        var empty = document.createElement('li'); empty.className = 'thread';
+        empty.innerHTML = '<p>Пока нет статей. Войдите и создайте первую.</p>';
+        list.appendChild(empty); return;
+      }
       articles.forEach(function (article) {
         var item = document.createElement('li');
         item.className = 'thread'; item.dataset.category = article.category;
-        item.innerHTML = '<div class="thread__main"><a class="thread__title" href="#article-' + article.id + '">' + safe(article.title) + '</a><p class="thread__excerpt">' + safe(article.body.slice(0, 190)) + '</p><div class="thread__meta"><span>' + safe(article.author) + '</span><span>' + article.comments + ' комментариев</span><button type="button" data-open="' + article.id + '">Открыть</button></div></div>';
+        item.innerHTML = '<div class="thread__main"><a class="thread__title" href="#article-' + article.id + '">' + safe(article.title) + '</a><p class="thread__excerpt">' + safe(article.body.slice(0, 190)) + '</p><div class="thread__meta"><a href="/profile/' + encodeURIComponent(article.author) + '" data-profile="' + safe(article.author) + '">' + safe(article.author) + '</a><span>' + article.comments + ' комментариев · ' + article.reactions + ' реакций</span><button type="button" data-open="' + article.id + '">Открыть</button></div></div>';
         list.appendChild(item);
         item.querySelector('[data-open]').onclick = function () { showArticle(article.id); };
+        item.querySelector('[data-profile]').onclick = function (event) { event.preventDefault(); showProfile(article.author); };
       });
     }).catch(function (error) { console.warn('API пока недоступен:', error.message); });
+  }
+
+  function showProfile(username) {
+    request('/users/' + encodeURIComponent(username)).then(function (data) {
+      var html = '<div class="backend-form"><button class="dialog-close">×</button><h2>Профиль ' + safe(data.user.username) + '</h2><p>Участник с ' + safe(data.user.created_at) + '</p><h3>Публикации</h3>';
+      data.articles.forEach(function (article) { html += '<p><button type="button" data-open="' + article.id + '">' + safe(article.title) + '</button> · ' + article.comments + ' комментариев</p>'; });
+      html += '</div>'; dialog.innerHTML = html; dialog.showModal();
+      dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
+      dialog.querySelectorAll('[data-open]').forEach(function (button) { button.onclick = function () { showArticle(button.dataset.open); }; });
+    }).catch(function (error) { alert(error.message); });
   }
 
   function showArticle(id) {
