@@ -255,7 +255,7 @@
       : '<span class="avatar avatar--v' + ((Number(article.id) || 0) % 6 + 1) + '" aria-hidden="true">' + safe(initial) + '</span>';
 
     var title = article.id
-      ? '<button class="thread__title" type="button" data-open="' + safe(article.id) + '">' + safe(article.title) + '</button>'
+      ? '<a class="thread__title" href="/articles/' + safe(article.id) + '">' + safe(article.title) + '</a>'
       : '<span class="thread__title">' + safe(article.title) + '</span>';
 
     var excerpt = article.body

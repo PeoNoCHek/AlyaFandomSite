@@ -5,7 +5,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 
 from database import connect, get_upload_dir
 from schemas import ArticleData
-from security import require_user
+from security import current_user, require_user
 from storage import save_image
 
 router = APIRouter(tags=["articles"])
@@ -84,6 +84,17 @@ async def upload_article_image(article_id: int, request: Request, image: UploadF
     if old:
         (get_upload_dir() / Path(old).name).unlink(missing_ok=True)
     return {"image_url": image_url}
+
+
+@router.get("/api/articles/{article_id}/reaction")
+def get_reaction(article_id: int, request: Request):
+    user = current_user(request)
+    with connect() as db:
+        if not db.execute("SELECT id FROM articles WHERE id=?", (article_id,)).fetchone():
+            raise HTTPException(404, "Статья не найдена")
+        count = db.execute("SELECT COUNT(*) FROM reactions WHERE article_id=?", (article_id,)).fetchone()[0]
+        active = bool(user and db.execute("SELECT 1 FROM reactions WHERE user_id=? AND article_id=?", (user["id"], article_id)).fetchone())
+    return {"active": active, "count": count}
 
 
 @router.put("/api/articles/{article_id}/reaction")

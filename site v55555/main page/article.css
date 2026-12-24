@@ -1,0 +1,219 @@
+/* ---------- Полная страница статьи ---------- */
+.article-page { padding-top: 24px; padding-bottom: 36px; }
+
+.article-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 44px 22px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.article-state[hidden] { display: none; }
+.article-state h1 { color: var(--text); font-size: clamp(24px, 3.4vw, 32px); }
+
+.article-layout {
+  display: grid;
+  align-items: start;
+  gap: 22px;
+}
+.article-layout[hidden] { display: none; }
+@media (min-width: 980px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr) 316px; }
+}
+
+.article-full { padding: clamp(22px, 3.6vw, 42px); min-width: 0; }
+.article-full__head { display: grid; gap: 14px; }
+.article-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.article-badges:empty { display: none; }
+.article-badges .thread__badge { font-size: 12.5px; }
+
+.article-full__title {
+  overflow-wrap: anywhere;
+  font-size: clamp(28px, 4.2vw, 46px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+
+.article-full__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.article-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 600;
+}
+.article-author:hover { color: var(--accent-text); }
+
+.article-author__avatar { display: inline-flex; flex: none; }
+.article-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  font-size: 16px;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.article-full__date,
+.article-full__stats { color: var(--text-faint); font-size: 13.5px; }
+
+.article-full__cover {
+  margin: 24px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+.article-full__cover[hidden] { display: none; }
+.article-full__cover img { display: block; width: 100%; max-height: 480px; object-fit: cover; }
+
+.article-full__body {
+  max-width: 74ch;
+  margin-top: 26px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: clamp(16px, 1.35vw, 17.5px);
+  line-height: 1.75;
+}
+.article-full__body p { margin: 0 0 1.15em; white-space: pre-line; }
+.article-full__body p:last-child { margin-bottom: 0; }
+
+.article-full__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.article-react[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  color: var(--accent-2);
+}
+.article-full__owner {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.article-full__owner[hidden] { display: none; }
+
+/* ---------- Боковая колонка ---------- */
+.article-aside { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 980px) {
+  .article-aside { position: sticky; top: 96px; }
+}
+.article-aside .panel__title { margin-bottom: 12px; }
+.article-related { display: grid; gap: 12px; }
+.article-related a {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color .15s ease;
+}
+.article-related a:hover { color: var(--accent-text); }
+.article-related small { display: block; margin-top: 3px; color: var(--text-faint); font-size: 12.5px; }
+.article-related__empty { color: var(--text-dim); font-size: 14px; }
+.article-aside__all { margin-top: 14px; }
+
+/* ---------- Комментарии ---------- */
+.comments-panel { margin-top: 22px; padding: clamp(20px, 3vw, 30px); }
+.comments-panel[hidden] { display: none; }
+.comments-panel .panel__head { margin-bottom: 4px; }
+#commentsCount { color: var(--text-faint); font-weight: 500; }
+
+.comments { display: grid; margin-top: 8px; }
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+.comment:last-child { border-bottom: 0; }
+.comment-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  font-size: 15px;
+  font-weight: 700;
+  object-fit: cover;
+}
+.comment__content { min-width: 0; flex: 1; }
+.comment__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.comment__author { color: var(--text); font-weight: 600; }
+.comment__author:hover { color: var(--accent-text); }
+.comment__time { color: var(--text-faint); font-size: 12.5px; }
+.comment__body { margin-top: 4px; overflow-wrap: anywhere; white-space: pre-line; line-height: 1.6; }
+.comments-empty { padding: 10px 0; color: var(--text-dim); }
+
+.comment-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.comment-form[hidden] { display: none; }
+.comment-form label { font-size: 14px; font-weight: 600; }
+.comment-form textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+}
+.comment-form textarea::placeholder { color: var(--text-faint); }
+.comment-form__error { min-height: 1.1em; margin: 0; color: #ff9b9b; font-size: 13px; }
+html[data-theme="light"] .comment-form__error { color: #b42318; }
+
+.comments-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.comments-login[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .article-full__actions .article-full__owner { margin-left: 0; }
+  .comment-avatar { width: 34px; height: 34px; }
+}

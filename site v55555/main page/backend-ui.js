@@ -38,7 +38,7 @@
     dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close" aria-label="Закрыть">×</button>' +
       '<h2>' + (register ? 'Создать аккаунт' : 'Войти') + '</h2>' +
       '<label>Имя пользователя<input name="username" required minlength="3" maxlength="32" autocomplete="username"></label>' +
-      '<label>Пароль<input name="password" type="password" required minlength="8" autocomplete="' + (register ? 'new-password' : 'current-password') + '"></label>' +
+      '<label>Пароль<input name="password" type="password" required' + (register ? ' minlength="8"' : '') + ' autocomplete="' + (register ? 'new-password' : 'current-password') + '"></label>' +
       '<p data-message role="alert"></p><button class="btn btn--primary" type="submit">' + (register ? 'Зарегистрироваться' : 'Войти') + '</button>' +
       '<button class="form-switch" type="button" data-switch>' + (register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Создать') + '</button></form>';
     dialog.showModal();
@@ -48,7 +48,7 @@
     form.onsubmit = function (event) {
       event.preventDefault();
       request(register ? '/register' : '/login', { method: 'POST', body: JSON.stringify({ username: form.username.value, password: form.password.value }) })
-        .then(function (user) { currentUser = user; dialog.close(); updateAccountLinks(); if (document.body.dataset.page === 'account') window.location.reload(); })
+        .then(function (user) { currentUser = user; dialog.close(); updateAccountLinks(); document.dispatchEvent(new CustomEvent('tolk:auth', { detail: user })); if (document.body.dataset.page === 'account') window.location.reload(); })
         .catch(function (error) { showError(form, error); });
     };
   }
@@ -143,8 +143,8 @@
   function editArticle(article) {
     dialog.innerHTML = '<form class="backend-form"><button type="button" class="dialog-close">×</button><h2>Редактировать статью</h2><label>Заголовок<input name="title" required></label><fieldset class="category-choices"><legend>Категории</legend>' + categoryOptions(article.category.split(',')) + '</fieldset><label>Текст<textarea name="body" required rows="8"></textarea></label><p data-message></p><button class="btn btn--primary">Сохранить</button></form>';
     var form = dialog.querySelector('form'); form.title.value = article.title; form.body.value = article.body; dialog.showModal();
-    dialog.querySelector('.dialog-close').onclick = function () { showAccount(); };
-    form.onsubmit = function (event) { event.preventDefault(); var categories = selectedCategories(form); if (!categories.length) { showError(form, new Error('Выберите хотя бы одну категорию')); return; } request('/articles/' + article.id, { method: 'PUT', body: JSON.stringify({ title: form.title.value, category: categories.join(','), body: form.body.value }) }).then(showAccount).catch(function (error) { showError(form, error); }); };
+    dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
+    form.onsubmit = function (event) { event.preventDefault(); var categories = selectedCategories(form); if (!categories.length) { showError(form, new Error('Выберите хотя бы одну категорию')); return; } request('/articles/' + article.id, { method: 'PUT', body: JSON.stringify({ title: form.title.value, category: categories.join(','), body: form.body.value }) }).then(function () { if (document.body.dataset.page === 'article') window.location.reload(); else showAccount(); }).catch(function (error) { showError(form, error); }); };
   }
 
   function showStaffPanel() {
@@ -222,7 +222,7 @@
       articles.forEach(function (article) {
         var item = document.createElement('li');
         item.className = 'thread'; item.dataset.category = article.category;
-        item.innerHTML = '<div class="thread__main">' + (article.image_url ? '<img class="article-cover" src="' + safe(article.image_url) + '" alt="Обложка статьи">' : '') + '<a class="thread__title" href="#article-' + article.id + '">' + safe(article.title) + '</a><p class="thread__excerpt">' + safe(article.body.slice(0, 190)) + '</p><div class="thread__meta">' + (article.avatar_url ? '<img class="user-avatar user-avatar--small" src="' + safe(article.avatar_url) + '" alt=""> ' : '') + '<a href="/profile/' + encodeURIComponent(article.author) + '" data-profile="' + safe(article.author) + '">' + safe(article.author) + '</a><span>' + article.comments + ' комментариев · ' + article.reactions + ' реакций</span><button type="button" data-open="' + article.id + '">Открыть</button></div></div>';
+        item.innerHTML = '<div class="thread__main">' + (article.image_url ? '<img class="article-cover" src="' + safe(article.image_url) + '" alt="Обложка статьи">' : '') + '<a class="thread__title" href="/articles/' + article.id + '">' + safe(article.title) + '</a><p class="thread__excerpt">' + safe(article.body.slice(0, 190)) + '</p><div class="thread__meta">' + (article.avatar_url ? '<img class="user-avatar user-avatar--small" src="' + safe(article.avatar_url) + '" alt=""> ' : '') + '<a href="/profile/' + encodeURIComponent(article.author) + '" data-profile="' + safe(article.author) + '">' + safe(article.author) + '</a><span>' + article.comments + ' комментариев · ' + article.reactions + ' реакций</span><button type="button" data-open="' + article.id + '">Открыть</button></div></div>';
         list.appendChild(item);
         item.querySelector('[data-open]').onclick = function () { showArticle(article.id); };
         item.querySelector('[data-profile]').onclick = function (event) { event.preventDefault(); showProfile(article.author); };
@@ -293,7 +293,7 @@
     var host = document.createElement('main'); host.className = 'container account-page'; host.innerHTML = '<section class="panel">Загружаю профиль…</section>'; document.body.insertBefore(host, document.querySelector('.site-footer'));
     request('/users/' + encodeURIComponent(username)).then(function (data) {
       var html = '<section class="panel"><a href="/">← На главную</a><h1>Профиль ' + safe(data.user.username) + '</h1>' + (data.user.avatar_url ? '<img class="user-avatar" src="' + safe(data.user.avatar_url) + '" alt="Аватар ' + safe(data.user.username) + '">' : '') + '<p>На сайте с ' + safe(data.user.created_at) + '</p><h2>Публикации</h2>';
-      data.articles.forEach(function (article) { html += '<article><h3>' + safe(article.title) + '</h3><p>' + safe(article.category) + ' · ' + article.comments + ' комментариев</p></article>'; }); host.innerHTML = html + '</section>';
+      data.articles.forEach(function (article) { html += '<article><h3><a href="/articles/' + article.id + '">' + safe(article.title) + '</a></h3><p>' + safe(article.category) + ' · ' + article.comments + ' комментариев</p></article>'; }); host.innerHTML = html + '</section>';
     }).catch(function (error) { host.innerHTML = '<section class="panel"><h1>Профиль не найден</h1><p>' + safe(error.message) + '</p><a href="/">На главную</a></section>'; });
   }
 
@@ -378,16 +378,7 @@
   }
 
   function showArticle(id) {
-    Promise.all([request('/articles/' + id), request('/articles/' + id + '/comments')]).then(function (result) {
-      var article = result[0], comments = result[1];
-      var commentHtml = comments.map(function (comment) { return '<p><b>' + safe(comment.author) + ':</b> ' + safe(comment.body) + '</p>'; }).join('');
-      dialog.innerHTML = '<div class="backend-form article-view"><button class="dialog-close" aria-label="Закрыть">×</button>' + (article.image_url ? '<img class="article-cover" src="' + safe(article.image_url) + '" alt="Обложка статьи">' : '') + '<h2>' + safe(article.title) + '</h2><p>' + safe(article.body).replace(/\n/g, '<br>') + '</p><button type="button" data-report>Пожаловаться</button> <button type="button" data-react>♥ Реакция</button><h3>Комментарии</h3><div class="comment-list">' + (commentHtml || '<p>Комментариев пока нет.</p>') + '</div><form data-comment><label>Ваш комментарий<textarea name="body" required maxlength="4000"></textarea></label><p data-message role="alert"></p><button class="btn btn--primary">Отправить</button></form></div>';
-      dialog.showModal();
-      dialog.querySelector('.dialog-close').onclick = function () { dialog.close(); };
-      dialog.querySelector('[data-report]').onclick = function () { reportForm('article', id); };
-      dialog.querySelector('[data-react]').onclick = function () { request('/articles/' + id + '/reaction', { method: 'PUT' }).then(function (result) { this.textContent = (result.active ? '♥ ' : '♡ ') + result.count; }.bind(this)).catch(function (error) { alert(error.message); }); };
-      dialog.querySelector('[data-comment]').onsubmit = function (event) { event.preventDefault(); var form = event.currentTarget; request('/articles/' + id + '/comments', { method: 'POST', body: JSON.stringify({ body: form.body.value }) }).then(function () { showArticle(id); }).catch(function (error) { showError(form, error); }); };
-    }).catch(function (error) { alert(error.message); });
+    window.location.href = '/articles/' + encodeURIComponent(id);
   }
 
   function reportForm(type, id) {
@@ -398,7 +389,7 @@
   }
 
   var style = document.createElement('style');
-  style.textContent = '.site-dialog{width:min(620px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #777;border-radius:16px;padding:0;background:#171a22;color:#f5f5f5}.site-dialog::backdrop{background:#000a}.backend-form{position:relative;padding:28px;display:grid;gap:14px}.backend-form label{display:grid;gap:6px}.backend-form input,.backend-form textarea,.backend-form select{font:inherit;padding:10px;border-radius:8px;border:1px solid #777;background:#222631;color:inherit}.dialog-close{position:absolute;right:12px;top:8px;font-size:24px;background:none;color:inherit;border:0;cursor:pointer}.backend-form [role=alert]{color:#ff9b9b;min-height:1em}.form-switch{background:none;border:0;color:#a9baff;cursor:pointer}.comment-list{max-height:180px;overflow:auto}.article-view>p{white-space:normal}.article-cover{display:block;width:100%;max-height:330px;object-fit:cover;border-radius:12px}.user-avatar{width:88px;height:88px;object-fit:cover;border-radius:50%}.user-avatar--small{width:28px;height:28px;vertical-align:middle}.backend-form .category-choices{margin:0;padding:10px 16px 14px;border:1px solid #777;border-radius:8px;min-width:0;display:grid;gap:2px}.backend-form .category-choices label{display:flex;align-items:center;gap:10px;cursor:pointer}.backend-form input[type=checkbox]{width:auto;margin:0;padding:0;border:0;background:none}';
+  style.textContent = '.site-dialog{width:min(620px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #777;border-radius:16px;padding:0;background:#171a22;color:#f5f5f5}.site-dialog::backdrop{background:#000a}.backend-form{position:relative;padding:28px;display:grid;gap:14px}.backend-form label{display:grid;gap:6px}.backend-form input,.backend-form textarea,.backend-form select{font:inherit;padding:10px;border-radius:8px;border:1px solid #777;background:#222631;color:inherit}.dialog-close{position:absolute;right:12px;top:8px;font-size:24px;background:none;color:inherit;border:0;cursor:pointer}.backend-form [role=alert]{color:#ff9b9b;min-height:1em}.form-switch{background:none;border:0;color:#a9baff;cursor:pointer}.comment-list{max-height:260px;overflow:auto}.comment-entry{display:flex;align-items:flex-start;gap:10px;padding:8px 0}.comment-entry>div{min-width:0;overflow-wrap:anywhere}.article-view>p{white-space:normal}.article-cover{display:block;width:100%;max-height:330px;object-fit:cover;border-radius:12px}.user-avatar{display:block;width:88px;height:88px;flex:none;object-fit:cover;object-position:center;border-radius:50%;background:#222631}.user-avatar--small{display:inline-flex;width:36px;height:36px;vertical-align:middle;font-size:13px;align-items:center;justify-content:center}.backend-form .category-choices{margin:0;padding:10px 16px 14px;border:1px solid #777;border-radius:8px;min-width:0;display:grid;gap:2px}.backend-form .category-choices label{display:flex;align-items:center;gap:10px;cursor:pointer}.backend-form input[type=checkbox]{width:auto;margin:0;padding:0;border:0;background:none}';
   document.head.appendChild(style);
   request('/me').then(function (user) { currentUser = user.id ? user : null; updateAccountLinks(); }).catch(function () {});
   if (window.location.pathname === '/account' && document.body.dataset.page !== 'account') renderAccountPage();
@@ -408,10 +399,11 @@
     showProfile: showProfile,
     editArticle: editArticle,
     showCommunity: showCommunity,
+    reportForm: reportForm,
     authForm: authForm,
     getCurrentUser: function () { return currentUser; }
   };
-  if (document.body.dataset.page !== 'forums') {
+  if (document.body.dataset.page !== 'forums' && document.body.dataset.page !== 'article') {
     loadArticles();
     loadCommunities();
     loadHomeSummary();

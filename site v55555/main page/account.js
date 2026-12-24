@@ -41,8 +41,13 @@
       byId('name').textContent = data.user.username;
       byId('summary').textContent = 'Статей: ' + data.articles.length + ', сообществ: ' + data.communities.length;
       var avatar = byId('avatar');
+      avatar.textContent = '';
       avatar.textContent = data.user.avatar_url ? '' : data.user.username.charAt(0).toUpperCase();
-      if (data.user.avatar_url) add(avatar, 'img').src = data.user.avatar_url;
+      if (data.user.avatar_url) {
+        var image = add(avatar, 'img');
+        image.src = data.user.avatar_url;
+        image.alt = 'Аватар ' + data.user.username;
+      }
 
       fill('myArticles', data.articles, 'Вы пока не написали ни одной статьи.', function (li, article) {
         add(li, 'strong', article.title);

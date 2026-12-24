@@ -14,7 +14,7 @@
 
   // Поиск в шапке (на странице статей этим занимается backend-ui.js)
   var search = document.getElementById('headerSearch');
-  if (search && document.body.dataset.page !== 'articles') {
+  if (search && document.body.dataset.page !== 'articles' && document.body.dataset.page !== 'article') {
     search.addEventListener('input', function () {
       var query = search.value.trim().toLowerCase();
       document.querySelectorAll('.community, .feed-item, .rules li').forEach(function (item) {
@@ -44,11 +44,10 @@
       var date = new Date(article.created_at.replace(' ', 'T') + 'Z');
       var day = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
       if (day !== lastDay) add('h2', lastDay = day, feed);
-      var item = add('button', article.title, feed);
-      item.type = 'button';
+      var item = add('a', article.title, feed);
+      item.href = '/articles/' + article.id;
       item.className = 'feed-item';
       add('small', article.author + ', ' + date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ', комментариев: ' + article.comments, item);
-      item.addEventListener('click', function () { window.PizzaTolkUI.showArticle(article.id); });
     });
   }).catch(function () {
     feed.textContent = 'Не удалось загрузить ленту. Обновите страницу.';

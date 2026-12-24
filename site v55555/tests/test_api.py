@@ -103,6 +103,48 @@ async def test_forums_page_is_served(client):
         assert "forums.css" in response.text
 
 
+@pytest.mark.asyncio
+async def test_default_admin_can_login(client):
+    async with client:
+        login = await client.post("/api/login", json={"username": "admin", "password": "admin"})
+        assert login.status_code == 200
+        assert login.json()["role"] == "admin"
+        overview = await client.get("/api/admin/overview")
+        assert overview.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_default_admin_password_is_kept_after_change(client):
+    async with client:
+        await client.post("/api/login", json={"username": "admin", "password": "admin"})
+        changed = await client.post("/api/me/password", json={"old_password": "admin", "new_password": "new-strong-pass-123"})
+        assert changed.status_code == 200
+        api.init_db()
+        assert (await client.post("/api/login", json={"username": "admin", "password": "admin"})).status_code == 401
+        assert (await client.post("/api/login", json={"username": "admin", "password": "new-strong-pass-123"})).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_article_page_and_reaction_state(client):
+    async with client:
+        articles = (await client.get("/api/articles")).json()
+        article_id = articles[0]["id"]
+        page = await client.get(f"/articles/{article_id}")
+        assert page.status_code == 200
+        assert "article.js" in page.text
+        assert "article.css" in page.text
+        missing = await client.get("/articles/999999")
+        assert missing.status_code == 404
+
+        await client.post("/api/register", json={"username": "pageuser", "password": "strong-pass-123"})
+        created = (await client.post("/api/articles", json={"title": "Страница статьи", "body": "Текст", "category": "games"})).json()
+        new_id = created["id"]
+        assert (await client.get(f"/api/articles/{new_id}/reaction")).json() == {"active": False, "count": 0}
+        await client.put(f"/api/articles/{new_id}/reaction")
+        assert (await client.get(f"/api/articles/{new_id}/reaction")).json() == {"active": True, "count": 1}
+        assert (await client.get("/api/articles/999999/reaction")).status_code == 404
+
+
 def test_app_has_separate_page_modules_and_stubs():
     from pages import account, articles, communities, forums, home, new, profile, rules
 
